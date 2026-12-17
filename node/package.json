@@ -1,16 +1,21 @@
 {
-  "name": "node",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "mocha --recursive ./src"
+  "name": "dsa-node",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Classic data structures (linked list, stack, queue, binary tree) in modern JavaScript, from Code Fellows 401 (2019).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Marvin \"Vin\" Colgin",
+  "engines": {
+    "node": ">=22"
   },
-  "author": "",
-  "license": "ISC",
+  "scripts": {
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage",
+    "typecheck": "tsc -p .",
+    "check": "npm run typecheck && npm test"
+  },
   "devDependencies": {
-    "chai": "^4.2.0",
-    "mocha": "^6.2.0",
-    "nyc": "^14.1.1"
+    "typescript": "^7.0.2"
   }
 }
