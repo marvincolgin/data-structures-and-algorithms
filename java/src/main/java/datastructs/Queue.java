@@ -1,37 +1,41 @@
 package datastructs;
 
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
+import java.util.Optional;
 
-
-import datastructs.LinkList;
-
-public class Queue {
-   private LinkList _data = null;
-
-   public Queue() {
-      this._data = new LinkList(null);
-   }
+/** First in, first out, built on {@link LinkList}. enqueue is O(n), dequeue and peek are O(1). */
+public class Queue<T> {
+   private final LinkList<T> data = new LinkList<>();
 
    public int count() {
-      return this._data.count();
+      return data.count();
    }
 
-   public Boolean enqueue(String val) {
-      this._data.append(val);
-      return true;
+   public boolean isEmpty() {
+      return data.isEmpty();
    }
 
-   public Boolean dequeue(String val) {
-      return this._data.remove(val);
+   /** Adds a value at the back. */
+   public void enqueue(T value) {
+      data.append(value);
    }
 
-   public LinkList.RetObj peek() {
-      return this._data.peek();
+   /**
+    * Removes and returns the value at the front.
+    *
+    * @throws java.util.NoSuchElementException when the queue is empty
+    */
+   public T dequeue() {
+      return data.removeFirst();
    }
 
-   public String toStr() {
-      return this._data.toStr();
+   /** The value at the front, or empty when the queue is empty. */
+   public Optional<T> peek() {
+      return data.peek();
    }
 
+   /** Values from front to back, joined with commas. */
+   @Override
+   public String toString() {
+      return data.toString();
+   }
 }

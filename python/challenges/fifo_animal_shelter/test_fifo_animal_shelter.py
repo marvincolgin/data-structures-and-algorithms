@@ -1,114 +1,91 @@
-from fifo_animal_shelter import AnimalShelter, AnimalType, Animal, Cat, Dog
+from challenges.fifo_animal_shelter.fifo_animal_shelter import (
+    Animal,
+    AnimalShelter,
+    AnimalType,
+    Cat,
+    Dog,
+)
 
-def test_class_exists():
+CAT_JSON = '{"animaltype": 1}'
+DOG_JSON = '{"animaltype": 2}'
+
+
+def serialize(animal: Animal | None) -> str:
+    assert animal is not None
+    return animal.serialize()
+
+
+def test_class_exists() -> None:
     AnimalShelter()
     Animal(AnimalType.CAT)
     Cat()
     Dog()
 
 
-def test_animal_serialize():
-    # test DOG create/serialize
-    a = Animal(AnimalType.CAT)
-    actual = a.serialize()
-    expected = '{"animaltype": 1}'
-    assert actual == expected
-    # test DOG create/serialize
-    a = Animal(AnimalType.DOG)
-    actual = a.serialize()
-    expected = '{"animaltype": 2}'
-    assert actual == expected
+def test_animal_serialize() -> None:
+    assert Animal(AnimalType.CAT).serialize() == CAT_JSON
+    assert Animal(AnimalType.DOG).serialize() == DOG_JSON
 
-def test_animal_factory():
-    serialdata = '{"animaltype": 1}'
-    a = Animal.Factory(serialdata)
-    actual = a.serialize()
-    expected = serialdata
-    assert actual == expected
 
-def test_shelter_create():
-    shelter = AnimalShelter()
+def test_animal_factory() -> None:
+    assert serialize(Animal.Factory(CAT_JSON)) == CAT_JSON
+    assert isinstance(Animal.Factory(DOG_JSON), Dog)
+    assert Animal.Factory('{"animaltype": 0}') is None
+    assert Animal.Factory("[]") is None
 
-def test_shelter_enq_deq():
+
+def test_shelter_create() -> None:
+    assert len(AnimalShelter()) == 0
+
+
+def test_shelter_enq_deq() -> None:
     shelter = AnimalShelter()
     shelter.enqueue(Animal(AnimalType.CAT))
-
-    animal = shelter.dequeue()
-    expected = '{"animaltype": 1}'
-    actual = animal.serialize()
-    assert actual == expected
+    assert serialize(shelter.dequeue()) == CAT_JSON
 
 
-def helper_shelter_enq10():
+def helper_shelter_enq10() -> AnimalShelter:
     shelter = AnimalShelter()
-
-    # Inc 10 (ALTERNATING)
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-
+    for _ in range(5):
+        shelter.enqueue(Animal(AnimalType.CAT))
+        shelter.enqueue(Animal(AnimalType.DOG))
     return shelter
 
 
-def test_shelter_enq_lots():
-
+def test_shelter_enq_lots() -> None:
     shelter = helper_shelter_enq10()
-
-    # Deq 10
     for x in range(10):
-        a = shelter.dequeue()
-
-        actual= a.serialize()
-        if x % 2 == 0:
-            expected = '{"animaltype": 1}'
-        else:
-            expected = '{"animaltype": 2}'
-
-        assert actual == expected
+        expected = CAT_JSON if x % 2 == 0 else DOG_JSON
+        assert serialize(shelter.dequeue()) == expected
 
 
-def test_shelter_deq_empty():
+def test_shelter_deq_empty() -> None:
     shelter = helper_shelter_enq10()
-
-    # Deq 10
-    for x in range(10):
+    for _ in range(10):
         shelter.dequeue()
+    assert shelter.dequeue() is None
 
-    # Deq EMPTY
-    expected = None
-    actual = shelter.dequeue()
-    assert expected == actual
 
-def test_shelter_deq_pref_found():
+def test_shelter_deq_pref_found() -> None:
     shelter = AnimalShelter()
+    for kind in [AnimalType.CAT] * 3 + [AnimalType.DOG] * 2:
+        shelter.enqueue(Animal(kind))
+    assert serialize(shelter.dequeue(AnimalType.DOG)) == DOG_JSON
+    assert len(shelter) == 4
 
-    # Inc 10 (ALTERNATING)
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.DOG))
-    shelter.enqueue(Animal(AnimalType.DOG))
 
-    animal = shelter.dequeue(AnimalType.DOG)
-    actual = animal.serialize()
-    expected = '{"animaltype": 2}'
-    assert actual == expected
-
-def test_shelter_deq_pref_notfound():
+def test_shelter_deq_pref_notfound() -> None:
     shelter = AnimalShelter()
+    for _ in range(3):
+        shelter.enqueue(Animal(AnimalType.CAT))
+    assert shelter.dequeue(AnimalType.DOG) is None
+    assert len(shelter) == 3
 
-    # Inc 10 (ALTERNATING)
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.CAT))
-    shelter.enqueue(Animal(AnimalType.CAT))
 
-    actual = shelter.dequeue(AnimalType.DOG)
-    expected = None
-    assert actual == expected
+def test_shelter_deq_pref_keeps_order() -> None:
+    shelter = AnimalShelter()
+    animals = [Cat(), Dog(), Cat(), Dog()]
+    for animal in animals:
+        shelter.enqueue(animal)
+    assert shelter.dequeue(AnimalType.DOG) is animals[1]
+    assert [shelter.dequeue() for _ in range(3)] == [animals[0], animals[2], animals[3]]

@@ -1,52 +1,18 @@
 package datastructs;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+class StackTest {
 
-import java.beans.Transient;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiConsumer;
-
-import datastructs.Stack;
-
-
-public class StackTest {
-
-   @Test
-   public void testCountEmpty() {
-      Stack s = new Stack();
-      assertTrue(s.count()==0);
-   }
-
-   @Test
-   public void testPush() {
-      Stack s = new Stack();
-      s.push("pao de queijo");
-      assertTrue(s.count()==1);
-   }
-
-   @Test
-   public void testStackPeek() {
-      Stack s = helperStackAddLots();
-
-      LinkList.RetObj retobj = s.peek();
-      assertTrue(retobj.retBool==true);
-      assertTrue(retobj.retVal=="banana");
-   }
-
-   @Test
-   public void testPop() {
-      Stack s = new Stack();
-      s.push("a");
-      String actual = s.pop();
-      assertTrue(actual=="a");
-   }
-
-   private Stack helperStackAddLots() {
-      Stack s = new Stack();
+   private static Stack<String> addLots() {
+      Stack<String> s = new Stack<>();
       s.push("pao de queijo");
       s.push("pappa sandwidh");
       s.push("banana");
@@ -54,41 +20,81 @@ public class StackTest {
    }
 
    @Test
-   public void testPushLots() {
-      Stack s = helperStackAddLots();
-      assertTrue(s.count()==3);
+   void countEmpty() {
+      Stack<String> s = new Stack<>();
+      assertEquals(0, s.count());
+      assertTrue(s.isEmpty());
    }
 
    @Test
-   public void testPopFromLots() {
-      Stack s = helperStackAddLots();
-      String actual = s.pop();
-      assertTrue(actual=="banana");
-      assertTrue(s.count()==2);
+   void push() {
+      Stack<String> s = new Stack<>();
+      s.push("pao de queijo");
+      assertEquals(1, s.count());
    }
 
    @Test
-   public void testPopUntilEmpty() {
-      Stack s = helperStackAddLots();
+   void peek() {
+      assertEquals(Optional.of("banana"), addLots().peek());
+   }
+
+   @Test
+   void peekEmpty() {
+      assertEquals(Optional.empty(), new Stack<String>().peek());
+   }
+
+   @Test
+   void pop() {
+      Stack<String> s = new Stack<>();
+      s.push("a");
+      assertEquals("a", s.pop());
+   }
+
+   @Test
+   void pushLots() {
+      assertEquals(3, addLots().count());
+   }
+
+   @Test
+   void popFromLots() {
+      Stack<String> s = addLots();
+      assertEquals("banana", s.pop());
+      assertEquals(2, s.count());
+   }
+
+   @Test
+   void popUntilEmpty() {
+      Stack<String> s = addLots();
 
       // pop all but 1
       int len = s.count();
-      for (int i=0; i<len-1; i++) {
+      for (int i = 0; i < len - 1; i++) {
          s.pop();
       }
-      assertTrue(s.count()==1);
+      assertEquals(1, s.count());
 
       // pop last one
-      s.pop();
-      assertTrue(s.count()==0);
+      assertEquals("pao de queijo", s.pop());
+      assertEquals(0, s.count());
    }
 
    @Test
-   public void testToStr() {
-      Stack s = helperStackAddLots();
-
-      String[] arr = s.toStr().split(",");
-      assertTrue(arr.length == 3);
+   void popEmpty() {
+      assertThrows(NoSuchElementException.class, () -> new Stack<String>().pop());
    }
 
+   @Test
+   void popWithDuplicatesTakesTheTop() {
+      Stack<String> s = new Stack<>();
+      s.push("a");
+      s.push("b");
+      s.push("a");
+      assertEquals("a", s.pop());
+      assertEquals("b,a", s.toString());
+   }
+
+   @Test
+   void toStringListsTopFirst() {
+      assertEquals("banana,pappa sandwidh,pao de queijo", addLots().toString());
+   }
 }

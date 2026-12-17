@@ -1,45 +1,48 @@
-var LinkList = require('../linklist/linklist').LinkList
+import { LinkList } from '../linklist/linklist.js';
 
+/** @typedef {import('../linklist/linklist.js').RetObj} RetObj */
 
-// Stack implementation of LIFO
-class Stack {
+/** LIFO stack backed by a LinkList. */
+export class Stack {
+  constructor() {
+    /** @type {LinkList} */
+    this._data = new LinkList();
+  }
 
-   // Init inistantiate the class and internal LinkList
-	constructor() {
-      this._data = new LinkList();
-   }
+  /**
+   * Number of items on the stack.
+   * @returns {number}
+   */
+  count() {
+    return this._data.count();
+  }
 
-   // Count the number of items in linklist
-   // @retval int
-   count() {
-      return this._data.count()
-   }
+  /**
+   * Remove and return the top item.
+   * @returns {RetObj}
+   */
+  pop() {
+    const retObj = this._data.peek();
+    if (retObj.retBool && this._data.head != null) {
+      this._data.head = this._data.head.next;
+    }
+    return retObj;
+  }
 
-   // Pop an item from the front of the stack
-   // @retval retObj:{}
-   pop() {
-      let retObj = this._data.peek()
-      if (retObj.retBool) {
-         stack._data.remove(retObj.retVal)
-      }
-      return retObj
-   }
+  /**
+   * Push an item on top of the stack.
+   * @param {any} val
+   * @returns {boolean}
+   */
+  push(val) {
+    return this._data.insert(val);
+  }
 
-   // Push an item to top of Stack
-   // @param val
-   // @retval bool
-   push(val) {
-      this._data.insert(val)
-      return true
-   }
-
-   // Peek an item at top of Stack
-   // @retval retObj
-   peek() {
-      return stack._data.peek()
-   }
-
-
+  /**
+   * Top item, without removing it.
+   * @returns {RetObj}
+   */
+  peek() {
+    return this._data.peek();
+  }
 }
-
-module.exports.Stack = Stack

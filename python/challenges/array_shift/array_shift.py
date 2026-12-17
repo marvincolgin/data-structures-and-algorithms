@@ -1,54 +1,31 @@
-def insert_shift_array_sorted(arr, val):
-   """
-   This function inserts a value in a sorted array, at it's numericly associated index
-   """
+"""Insert a value into a list without list.insert()."""
 
-   new = []
+from __future__ import annotations
 
-   # Find location to insert
-   c = 0
-   found = False
-   for x in arr:
-      if arr[x-1] > val:
-         found = True
-         break
-      c += 1
+from collections.abc import Sequence
+from typing import TypeVar
 
-   if found:
-      new.extend(arr[:c])
-      new.append(val)
-      new.extend(arr[c:])
-      # I want this to work, but the return of Extend() doesn't seem to stay with the interpeter
-      # AttributeError: 'NoneType' object has no attribute 'append'
-      #new.extend(arr[:c]).append(val).extend(arr[c:])
-   else:
-      new = arr
+from algorithms._types import T as Ordered
+
+T = TypeVar("T")
 
 
-   return new
+def insert_shift_array_sorted(arr: Sequence[Ordered], val: Ordered) -> list[Ordered]:
+    """Return a new list: the sorted ``arr`` with ``val`` in its sorted place.
 
-
-
-def insert_shift_array(arr, val):
+    ``val`` goes after any equal values. ``arr`` is not changed.
     """
-    Insert value in the middle of an array
+    c = 0
+    while c < len(arr) and not val < arr[c]:
+        c += 1
+    return [*arr[:c], val, *arr[c:]]
+
+
+def insert_shift_array(arr: Sequence[T], val: T) -> list[T]:
+    """Return a new list: ``arr`` with ``val`` inserted in the middle.
+
+    For an odd length the middle is rounded up: ``[1, 2, 3]`` and ``0``
+    give ``[1, 2, 0, 3]``. ``arr`` is not changed.
     """
-
-    new = []
-
-    c = len(arr) - (len(arr) // 2)
-
-    new.extend(arr[:c])
-    new.append(val)
-    new.extend(arr[c:])
-
-    return new
-
-
-#arr = [1,2,4,6,7]
-#arr = insert_shift_array(arr, 5)
-#print(arr)
-
-#arr = [1,3,4,7,9]
-#arr = isa2(arr, 2)
-#print(arr)
+    c = len(arr) - len(arr) // 2
+    return [*arr[:c], val, *arr[c:]]

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dsa-python"
+version = "2.0.0"
+description = "Sorting algorithms and code challenges from Code Fellows 401 Python (2019), kept current."
+readme = "README.md"
+authors = [{ name = "Marvin Colgin" }]
+requires-python = ">=3.11"
+dependencies = ["QuinnStruct>=1.0"]
+
+[dependency-groups]
+dev = ["pytest>=8", "hypothesis>=6", "mypy>=1.13", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["algorithms", "challenges"]
+exclude = ["test_*.py", "assets"]
+
+[tool.pytest.ini_options]
+testpaths = ["algorithms", "challenges", "tests"]
+addopts = ["-ra", "--strict-markers"]
+filterwarnings = ["error"]
+
+[tool.mypy]
+strict = true
+files = ["algorithms", "challenges", "tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF"]

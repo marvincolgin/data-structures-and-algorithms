@@ -1,273 +1,255 @@
 package datastructs;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
-import static org.junit.jupiter.api.Assertions.*;
+class LinkListTest {
 
-import java.beans.Transient;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiConsumer;
-
-import datastructs.LinkList;
-
-
-public class LinkListTest {
-
-   public LinkList helperInsertMany() {
-      LinkList ll = new LinkList(null);
-      ll.insert("0");
-      ll.insert("1");
-      ll.insert("2");
-      ll.insert("3");
-      ll.insert("4");
-      ll.insert("5");
-      ll.insert("6");
-      ll.insert("7");
-      ll.insert("8");
-      ll.insert("9");
+   private static LinkList<String> insertMany() {
+      LinkList<String> ll = new LinkList<>();
+      for (int i = 0; i <= 9; i++) {
+         ll.insert(String.valueOf(i));
+      }
       return ll;
    }
 
-   public LinkList helperInsertBefore() {
-      LinkList ll = new LinkList(null);
+   private static LinkList<String> insertBeforeList() {
+      LinkList<String> ll = new LinkList<>();
       ll.insert("1");
       ll.insert("3");
       ll.insert("2");
-      return ll;
+      return ll; // 2,3,1
    }
 
-   public LinkList helperKthFromEnd() {
-      LinkList ll = new LinkList(null);
+   private static LinkList<String> kthFromEndList() {
+      LinkList<String> ll = new LinkList<>();
       ll.insert("2");
       ll.insert("8");
       ll.insert("3");
       ll.insert("1");
-      return ll;
+      return ll; // 1,3,8,2
    }
 
    @Test
-   public void testLinkListEmpty() {
-      LinkList ll = new LinkList(null);
-      assertNull(ll.head, "list.head==null");
+   void emptyList() {
+      LinkList<String> ll = new LinkList<>();
+      assertTrue(ll.isEmpty());
+      assertEquals(0, ll.count());
+      assertEquals("", ll.toString());
    }
+
    @Test
-   public void testInsert() {
-      String val = new String("50");
-      assertTrue(val.compareTo("50")==0);
-      LinkList ll = new LinkList(null);
-      ll.insert(val);
+   void insert() {
+      LinkList<String> ll = new LinkList<>();
+      ll.insert("50");
+      assertEquals("50", ll.toString());
    }
+
    @Test
-   public void testCount() {
-      LinkList ll = this.helperInsertMany();
-      Integer expected = 10;
-      assertTrue(ll.count()==expected, "Count must match expected");
+   void count() {
+      assertEquals(10, insertMany().count());
    }
+
    @Test
-   public void testInsertMany() {
-      LinkList ll = this.helperInsertMany();
-      assertTrue(ll.head.value.compareTo("9")==0);
-      assertTrue(ll.head.next.value.compareTo("8")==0);
-      assertTrue(ll.head.next.next.value.compareTo("7")==0);
-      assertTrue(ll.head.next.next.next.value.compareTo("6")==0);
-      assertTrue(ll.head.next.next.next.next.value.compareTo("5")==0);
-      assertTrue(ll.head.next.next.next.next.next.value.compareTo("4")==0);
-      assertTrue(ll.head.next.next.next.next.next.next.value.compareTo("3")==0);
-      assertTrue(ll.head.next.next.next.next.next.next.next.value.compareTo("2")==0);
-      assertTrue(ll.head.next.next.next.next.next.next.next.next.value.compareTo("1")==0);
-      assertTrue(ll.head.next.next.next.next.next.next.next.next.next.value.compareTo("0")==0);
+   void insertManyPutsEachValueAtTheFront() {
+      assertEquals("9,8,7,6,5,4,3,2,1,0", insertMany().toString());
    }
+
    @Test
-   public void testIncludes() {
-      LinkList ll = this.helperInsertMany();
-      assertTrue(ll.includes("5"));
+   void includes() {
+      assertTrue(insertMany().includes("5"));
    }
+
    @Test
-   public void testIncludesNotFound() {
-      LinkList ll = this.helperInsertMany();
-      assertFalse(ll.includes("five"));
+   void includesNotFound() {
+      assertFalse(insertMany().includes("five"));
    }
+
    @Test
-   public void testPeek() {
-      LinkList ll = this.helperInsertMany();
-      LinkList.RetObj retobj = ll.peek();
-      assertTrue(retobj.retBool==true);
-      assertTrue(retobj.retVal.compareTo("9")==0);
+   void peek() {
+      assertEquals(Optional.of("9"), insertMany().peek());
    }
+
    @Test
-   public void testPeekEmpty() {
-      LinkList ll = new LinkList(null);
-      LinkList.RetObj retobj = ll.peek();
-      assertTrue(retobj.retBool==false);
-      assertTrue(retobj.retVal==null);
+   void peekEmpty() {
+      assertEquals(Optional.empty(), new LinkList<String>().peek());
    }
+
    @Test
-   public void testAppend() {
-      LinkList ll = new LinkList(null);
+   void append() {
+      LinkList<String> ll = new LinkList<>();
       ll.insert("2");
       ll.insert("3");
       ll.insert("1");
       ll.append("5");
-      String r = ll.toStr();
-      assertTrue(r.compareTo("1,3,2,5")==0);
-   }
-   @Test
-   public void testRemove() {
-      LinkList ll = this.helperInsertMany();
-      assertTrue(ll.remove("5")==true);
-      assertTrue(ll.count()==9);
-   }
-   @Test
-   public void testGet() {
-      LinkList ll = this.helperInsertMany();
-      String actual = ll.get("5");
-      assertTrue(actual.compareTo(new String("5"))==0);
-   }
-   @Test
-   public void testInsertBefore() {
-      LinkList ll;
-      String actual;
-
-      ll = helperInsertBefore();
-      ll.insertBefore(new String("3"), new String("4"));
-      actual = ll.toStr();
-      assertTrue(actual.compareTo("2,4,3,1")==0);
-      ll = null;
-
-      ll = helperInsertBefore();
-      ll.insertBefore(new String("1"), new String("5"));
-      actual = ll.toStr();
-      assertTrue(actual.compareTo("2,3,5,1")==0);
-      ll = null;
-
-      ll = helperInsertBefore();
-      ll.insertBefore(new String("2"), new String("5"));
-      actual = ll.toStr();
-      assertTrue(actual.compareTo("5,2,3,1")==0);
-      ll = null;
-
-      ll = helperInsertBefore();
-      Boolean ab = ll.insertBefore(new String("4"), new String("5"));
-      assertTrue(ab == false);
-      ll = null;
-   }
-   @Test
-   public void testInsertAfter() {
-      LinkList ll;
-      String actual;
-
-      ll = helperInsertBefore();
-      ll.insertAfter(new String("3"), new String("5"));
-      actual = ll.toStr();
-      assertTrue(actual.compareTo("2,3,5,1")==0);
-      ll = null;
-
-      ll = helperInsertBefore();
-      ll.insertAfter(new String("2"), new String("5"));
-      actual = ll.toStr();
-      assertTrue(actual.compareTo("2,5,3,1")==0);
-      ll = null;
-
-      ll = helperInsertBefore();
-      Boolean ab = ll.insertAfter(new String("4"), new String("5"));
-      assertTrue(ab == false);
-      ll = null;
-   }
-
-   private BiFunction<String, String, Boolean> _customCompare = (s1, s2) -> {
-      Boolean retval = (s1.compareTo(s2)==0);
-      return retval;
-   };
-
-   @Test
-   public void testTraverse() {
-      LinkList ll = this.helperInsertMany();
-
-      String[] actual;
-      actual = new String[ll.count()];
-
-      AtomicReference<Integer> idx = new AtomicReference<>();
-      idx.set(0);
-
-      Consumer<String> _visit = (value) -> {
-         actual[idx.get()] = value;
-         idx.set(idx.get()+1);
-      };
-
-      ll.traverse(_visit);
-
-      String[] expected = {"9", "8", "7", "6", "5", "4", "3", "2", "1", "0"};
-      assertArrayEquals(actual, expected);
+      assertEquals("1,3,2,5", ll.toString());
    }
 
    @Test
-   void testKthFromEnd() {
-      String actual;
-      LinkList ll = helperKthFromEnd();
+   void appendToEmptyList() {
+      LinkList<String> ll = new LinkList<>();
+      ll.append("5");
+      assertEquals("5", ll.toString());
+   }
 
-      actual = ll.kthFromEnd(0);
-      assertTrue(actual.compareTo("2")==0);
+   @Test
+   void remove() {
+      LinkList<String> ll = insertMany();
+      assertTrue(ll.remove("5"));
+      assertEquals(9, ll.count());
+      assertFalse(ll.includes("5"));
+   }
 
+   @Test
+   void removeNotFound() {
+      LinkList<String> ll = insertMany();
+      assertFalse(ll.remove("five"));
+      assertEquals(10, ll.count());
+   }
+
+   @Test
+   void get() {
+      assertEquals("5", insertMany().get("5"));
+   }
+
+   @Test
+   void getNotFound() {
+      assertThrows(NoSuchElementException.class, () -> insertMany().get("five"));
+   }
+
+   @Test
+   void insertBefore() {
+      LinkList<String> ll = insertBeforeList();
+      assertTrue(ll.insertBefore("3", "4"));
+      assertEquals("2,4,3,1", ll.toString());
+
+      ll = insertBeforeList();
+      assertTrue(ll.insertBefore("1", "5"));
+      assertEquals("2,3,5,1", ll.toString());
+
+      // before the head
+      ll = insertBeforeList();
+      assertTrue(ll.insertBefore("2", "5"));
+      assertEquals("5,2,3,1", ll.toString());
+
+      // target not in the list
+      ll = insertBeforeList();
+      assertFalse(ll.insertBefore("4", "5"));
+      assertEquals("2,3,1", ll.toString());
+   }
+
+   @Test
+   void insertAfter() {
+      LinkList<String> ll = insertBeforeList();
+      assertTrue(ll.insertAfter("3", "5"));
+      assertEquals("2,3,5,1", ll.toString());
+
+      ll = insertBeforeList();
+      assertTrue(ll.insertAfter("2", "5"));
+      assertEquals("2,5,3,1", ll.toString());
+
+      // after the tail
+      ll = insertBeforeList();
+      assertTrue(ll.insertAfter("1", "5"));
+      assertEquals("2,3,1,5", ll.toString());
+
+      // target not in the list
+      ll = insertBeforeList();
+      assertFalse(ll.insertAfter("4", "5"));
+      assertEquals("2,3,1", ll.toString());
+   }
+
+   @Test
+   void customEquality() {
+      LinkList<String> ll = new LinkList<>(String::equalsIgnoreCase);
+      ll.append("Apple");
+      ll.append("Banana");
+      assertTrue(ll.includes("APPLE"));
+      assertEquals("Banana", ll.get("banana"));
+      assertTrue(ll.remove("apple"));
+      assertEquals("Banana", ll.toString());
+   }
+
+   @Test
+   void traverse() {
+      List<String> visited = new ArrayList<>();
+      insertMany().traverse(visited::add);
+      assertEquals(List.of("9", "8", "7", "6", "5", "4", "3", "2", "1", "0"), visited);
+   }
+
+   @Test
+   void kthFromEnd() {
+      LinkList<String> ll = kthFromEndList();
+
+      assertEquals("2", ll.kthFromEnd(0));
       // "Happy Path" where k is not at the end, but somewhere in the middle of the linked list
-      actual = ll.kthFromEnd(2);
-      assertTrue(actual.compareTo("3")==0);
+      assertEquals("3", ll.kthFromEnd(2));
+      assertEquals("1", ll.kthFromEnd(3));
 
-      // Where k and the length of the list are the same
-      assertThrows(RuntimeException.class, () -> {
-         ll.kthFromEnd(5);
-      });
-
-      // Where k is not a positive integer
-      assertThrows(RuntimeException.class, () -> {
-         ll.kthFromEnd(-1);
-      });
+      // k past the end of the list
+      assertThrows(IndexOutOfBoundsException.class, () -> ll.kthFromEnd(5));
+      // k is negative
+      assertThrows(IllegalArgumentException.class, () -> ll.kthFromEnd(-1));
    }
 
    @Test
-   void testKthFromEndOneLinkList() {
-      LinkList ll = new LinkList(null);
+   void kthFromEndOneItemList() {
+      LinkList<String> ll = new LinkList<>();
       ll.insert("blah");
-
-      // Where the linked list is of a size 1
-      String actual = ll.kthFromEnd(0);
-      assertTrue(actual.compareTo("blah")==0);
+      assertEquals("blah", ll.kthFromEnd(0));
    }
 
    @Test
-   void testKthFromEndException() {
-      String actual;
-      LinkList ll = helperKthFromEnd();
-
-      // Where k is not a positive integer
-      assertThrows(RuntimeException.class, () -> {
-         ll.kthFromEnd(6);
-      });
+   void kthFromEndException() {
+      LinkList<String> ll = kthFromEndList();
+      assertThrows(IndexOutOfBoundsException.class, () -> ll.kthFromEnd(6));
    }
 
    @Test
-   void testMerge() {
-      // @TODO: TEST: Merge two unequal
-      // @TODO: TEST: Merge one empty list
-      // @TODO: TEST: Merge two empty lists
-      // @TODO: TEST: Merge a list with just 1 item
-
-      LinkList listA = new LinkList(null);
+   void merge() {
+      LinkList<String> listA = new LinkList<>();
       listA.append("apple");
       listA.append("bannana");
       listA.append("orange");
 
-      LinkList listB = new LinkList(null);
+      LinkList<String> listB = new LinkList<>();
       listB.append("cheerios");
       listB.append("frosted flakes");
       listB.append("wheaties");
 
-      listA.mergeList(listA, listB);
+      listA.merge(listB);
 
-      String actual;
-      actual = listA.toStr();
+      assertEquals("apple,cheerios,bannana,frosted flakes,orange,wheaties", listA.toString());
+      assertTrue(listB.isEmpty(), "the nodes of listB now belong to listA");
+   }
 
-      assertTrue(actual.compareTo("apple,cheerios,bannana,frosted flakes,orange,wheaties")==0);
+   @Test
+   void mergeTwoEmptyLists() {
+      LinkList<String> listA = new LinkList<>();
+      listA.merge(new LinkList<>());
+      assertTrue(listA.isEmpty());
+   }
+
+   @Test
+   void mergeEmptySecondList() {
+      LinkList<String> listA = new LinkList<>();
+      listA.append("apple");
+      listA.merge(new LinkList<>());
+      assertEquals("apple", listA.toString());
+   }
+
+   @Test
+   void mergeIntoItself() {
+      LinkList<String> listA = insertMany();
+      assertThrows(IllegalArgumentException.class, () -> listA.merge(listA));
    }
 }

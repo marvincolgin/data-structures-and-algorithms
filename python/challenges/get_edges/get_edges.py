@@ -1,58 +1,35 @@
-import sys
-sys.path.insert(0, '../../data-structures/graph')
-from typing import List, Any, Optional, Tuple
-from graph import Graph # noqa E402
+"""Is a trip possible with direct flights, and what does it cost?"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Any
+
+from quinnstruct import Graph
 
 
-def get_edges(graph: Graph, path_ro: List) -> Tuple[bool, float]:
-    # identify if a given path exists through the Graph
-    # where path is a given list of values
-    # @path_ro will be treated as read-only
-    # BigO time==O(V+P*E) .. where p is len(path_ro)
-    # BigO space==O(1)
+def get_edges(graph: Graph[Any], path_ro: Sequence[Any]) -> tuple[bool, float]:
+    """Follow ``path_ro``, a list of vertex values, through ``graph``.
 
-
-    # Input Validation
-    if not graph or not isinstance(graph, Graph):
+    Returns ``(True, total weight)`` if each value is reached from the one
+    before by a direct edge, else ``(False, 0.0)``. ``path_ro`` is not
+    changed. O(V + P * E) time, where P is the length of the path.
+    """
+    if not isinstance(graph, Graph):
         raise ValueError("@param 'graph': must be an instance of Graph.")
-    if not path_ro or not isinstance(path_ro, List):
-        raise ValueError("@param 'path_ro': must be an instance of List with entries.")
+    if not isinstance(path_ro, list | tuple) or not path_ro:
+        raise ValueError("@param 'path_ro': must be a list with entries.")
 
-    # Bad Return
-    defaultReturn = [False, 0.0]
+    first, *rest = path_ro
+    cur = next((v for v in graph.get_vertexes() if v.value == first), None)
+    if cur is None:
+        return False, 0.0
 
-    # Create local copy, as I don't want to mutate
-    path = path_ro
-
-    # Find Start in Graph (BigO time==V)
-    found = False
-    for v in graph._vertexes:
-        if v.value == path[0]:
-            _ = path.pop(0)
-            found = True
-            break
-    if not found:
-        return defaultReturn
-
-    # Init
-    cur = v
-    cost = 0.00
-
-    # Path is our queue of vertex values, as a route through the graph
-    while path:
-
-        # mutating path allows us to treat it as queue
-        target = path.pop(0)
-
-        # determine if the target exists as a value in the list[edge/vertex]
-        found = False
-        for edge in cur.neighbors:
-            if edge.vertex.value == target:
-                cur = edge.vertex
-                cost += edge.weight
-                found = True
-                break
-        if not found:
-            return defaultReturn
-
-    return [True, cost]
+    cost = 0.0
+    for target in rest:
+        edge = next((e for e in cur.neighbors if e.vertex.value == target), None)
+        if edge is None:
+            return False, 0.0
+        cur = edge.vertex
+        cost += edge.weight
+    return True, cost

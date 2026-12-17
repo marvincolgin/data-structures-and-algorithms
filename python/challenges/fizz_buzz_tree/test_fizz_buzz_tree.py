@@ -1,66 +1,41 @@
-import os,sys,inspect
-cwd = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, cwd)
-sys.path.insert(0, cwd+'/../../data-structures/tree')
+from typing import Any
 
-from tree import Node, BinaryTree, TraverseMethod
-from fizz_buzz_tree import fizz_buzz_tree
+from quinnstruct import BinaryTree, Node, TraverseMethod
+
+from challenges.fizz_buzz_tree.fizz_buzz_tree import fizz_buzz_tree
 
 
-def test_func_exists():
-    fizz_buzz_tree(None)
+def build_tree(root: int, left: int, right: int, left_right: int) -> BinaryTree[Any]:
+    tree: BinaryTree[Any] = BinaryTree()
+    tree.root = Node(root)
+    tree.root.left = Node(left)
+    tree.root.right = Node(right)
+    tree.root.left.right = Node(left_right)
+    return tree
 
 
-def test_fizz_buzz_tree_all():
-    tree = BinaryTree()
-    node = Node(50)
-    tree.root = node
+def test_func_exists() -> None:
+    assert fizz_buzz_tree(None) is None
 
-    node = Node(25)
-    tree.root.left = node
 
-    node = Node(60)
-    tree.root.right = node
-
-    node = Node(30)
-    tree.root.left.right = node
+def test_fizz_buzz_tree_all() -> None:
+    tree = build_tree(50, 25, 60, 30)
     fizz_buzz_tree(tree)
-
-    arr = tree.returnAsArr(TraverseMethod.IN_ORDER)
-    actual = f'{arr}'
-    expected = "['Buzz', 'FizzBuzz', 'Buzz', 'FizzBuzz']"
-
-    assert actual == expected
+    assert tree.to_list(TraverseMethod.IN_ORDER) == ["Buzz", "FizzBuzz", "Buzz", "FizzBuzz"]
 
 
-def test_fizz_buzz_empty():
-    tree = BinaryTree()
-
-    tree = fizz_buzz_tree(tree)
-
-    actual = isinstance(tree, BinaryTree)
-    expected = True
-
-    assert actual == expected
+def test_fizz_buzz_empty() -> None:
+    tree: BinaryTree[Any] = BinaryTree()
+    assert isinstance(fizz_buzz_tree(tree), BinaryTree)
 
 
-def test_fizz_buzz_tree_none():
-    tree = BinaryTree()
-    node = Node(49)
-    tree.root = node
-
-    node = Node(23)
-    tree.root.left = node
-
-    node = Node(61)
-    tree.root.right = node
-
-    node = Node(31)
-    tree.root.left.right = node
+def test_fizz_buzz_tree_none() -> None:
+    tree = build_tree(49, 23, 61, 31)
     fizz_buzz_tree(tree)
+    assert tree.to_list(TraverseMethod.IN_ORDER) == [23, 31, 49, 61]
 
-    arr = tree.returnAsArr(TraverseMethod.IN_ORDER)
-    actual = f'{arr}'
-    expected = "[23, 31, 49, 61]"
 
-    assert actual == expected
+def test_fizz() -> None:
+    tree = build_tree(9, 3, 1, 6)
+    fizz_buzz_tree(tree)
+    assert tree.to_list(TraverseMethod.IN_ORDER) == ["Fizz", "Fizz", "Fizz", 1]

@@ -1,70 +1,44 @@
-import os,sys,inspect
+"""A first-in, first-out queue built from a stack."""
 
-currentdir = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-parentdir = os.path.dirname(currentdir)
+from __future__ import annotations
 
-sys.path.insert(0, currentdir+'/../../data-structures/stacks_and_queues')
-p = currentdir+'/../../data-structures/linked_list'
+from typing import Generic, TypeVar
 
-sys.path.insert(0,p)
+from quinnstruct import Stack
 
-from stacks_and_queues import Stack
+T = TypeVar("T")
 
 
-class PseudoQueue(object):
+class PseudoQueue(Generic[T]):
+    """A FIFO queue that stores its values in a :class:`quinnstruct.Stack`.
 
-    # internal stack obj
-    _data = None
+    ``enqueue`` is O(1). ``dequeue`` is O(n): it unloads the stack into a
+    second stack to reach the bottom value, then puts the rest back.
+    """
 
-    def __init__(self):
-        # create Stack for internal data-struct
-        self._data = Stack()
+    def __init__(self) -> None:
+        self._data: Stack[T] = Stack()
 
-    def count(self):
-        # pass through method to underlying data struct
-        # BigO == O(n)
+    def count(self) -> int:
+        """Return the number of values."""
         return self._data.count()
 
-    def enqueue(self, val: str) -> bool:
-        # enqeue a value at the end queue
-        # BigO == O(1)
-
+    def enqueue(self, val: T) -> bool:
+        """Add ``val`` at the back. Always returns True."""
         self._data.push(val)
         return True
 
-    def dequeue(self) -> (str, bool):
-        # dequeue from head of queue
-        # BigO == O(n)
-        # Algo: use a second stack, as we need the bottom element on the first stack
-        # so we are going to unload the first stack, into a temp stack, in order to
-        # get at the bottom element of the first, then rebuild it from temp to first-stack
+    def dequeue(self) -> tuple[T | str, bool]:
+        """Remove the front value and return ``(value, True)``.
 
-        retStr = ''
-        retBool = False
-
-        # Empty List? Early return!
-        b, s = self._data.peek()
-        if not b:
-            return retStr, retBool
-
-        # reverse the primary stack into temp stack
-        tempStack = Stack()
-        while True:
-            b, s = self._data.peek()
-            if b == False:
-                break
-            val = self._data.pop()
-            tempStack.push(val)
-
-        # top element on tempstack is the bottom of the primary data stack
-        retStr = tempStack.pop()
-
-        # reverse the temp stack back to the primary stack
-        while True:
-            b, s = tempStack.peek()
-            if b == False:
-                break
-            val = tempStack.pop()
-            self._data.push(val)
-
-        return retStr, True
+        Returns ``('', False)`` when the queue is empty.
+        """
+        if not self._data:
+            return "", False
+        temp: Stack[T] = Stack()
+        while self._data:
+            temp.push(self._data.pop())
+        front = temp.pop()
+        while temp:
+            self._data.push(temp.pop())
+        return front, True

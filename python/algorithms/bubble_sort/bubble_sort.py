@@ -1,37 +1,24 @@
+"""Bubble sort: O(n^2) time, O(1) extra space."""
+
+from __future__ import annotations
+
+from algorithms._types import T, require_items
 
 
-def bubble_sort(arr):
-    # BigO == n^2
+def bubble_sort(arr: list[T]) -> list[T]:
+    """Sort ``arr`` in place and return it. ValueError if it is empty.
 
-
-    # 0 Elements: Exception
-    if len(arr) == 0:
-        raise Exception('No Elements')
-
-    # 1 Element: Early Return
-    if len(arr) == 1:
-        return arr
-
-    # vars for optimization
-    numItems = len(arr)
-    numPasses = 1
-    sortMade = True
-
-    # perform until no swaps made
-    while sortMade:
-
-        sortMade = False
-
-        maxChecks = numItems-numPasses
-        for x in range(maxChecks):
-
-            if arr[x] > arr[x+1]:
-                val = arr[x]
-                arr[x] = arr[x+1]
-                arr[x+1] = val
-                sortMade = True
-
-        numPasses += 1
-
-
+    Each pass bubbles the largest remaining value to the end; it stops
+    early after a pass that makes no swap.
+    """
+    require_items(arr)
+    unsorted = len(arr)
+    swapped = True
+    while swapped:
+        swapped = False
+        for i in range(unsorted - 1):
+            if arr[i + 1] < arr[i]:
+                arr[i], arr[i + 1] = arr[i + 1], arr[i]
+                swapped = True
+        unsorted -= 1
     return arr

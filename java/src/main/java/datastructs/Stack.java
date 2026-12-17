@@ -1,44 +1,40 @@
 package datastructs;
 
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
+import java.util.Optional;
 
-
-import datastructs.LinkList;
-
-
-public class Stack {
-   private LinkList _data = null;
-
-   public Stack() {
-      this._data = new LinkList(null);
-   }
+/** Last in, first out, built on {@link LinkList}. push, pop and peek are O(1). */
+public class Stack<T> {
+   private final LinkList<T> data = new LinkList<>();
 
    public int count() {
-      return this._data.count();
+      return data.count();
    }
 
-   public Boolean push(String val) {
-      this._data.insert(val);
-      return true;
+   public boolean isEmpty() {
+      return data.isEmpty();
    }
 
-   public String pop() {
-      LinkList.RetObj retobj = this._data.peek();
-      if (!retobj.retBool) {
-         return new String("");
-      }
-
-      this._data.remove(retobj.retVal);
-      return retobj.retVal;
+   public void push(T value) {
+      data.insert(value);
    }
 
-   public LinkList.RetObj peek() {
-      return this._data.peek();
+   /**
+    * Removes and returns the top value.
+    *
+    * @throws java.util.NoSuchElementException when the stack is empty
+    */
+   public T pop() {
+      return data.removeFirst();
    }
 
-   public String toStr() {
-      return this._data.toStr();
+   /** The top value, or empty when the stack is empty. */
+   public Optional<T> peek() {
+      return data.peek();
    }
 
+   /** Values from top to bottom, joined with commas. */
+   @Override
+   public String toString() {
+      return data.toString();
+   }
 }

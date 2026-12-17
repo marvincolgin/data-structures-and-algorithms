@@ -1,42 +1,35 @@
-import sys
-sys.path.insert(0, '../../data-structures/hashtable')
-sys.path.insert(0, '../../data-structures/tree')
-sys.path.insert(0, '../../data-structures/linked_list')
-from hashtable import HashTable  # noqa: 402
-from tree import BinaryTree, TraverseMethod  # noqa: 402
-import json  # noqa: 402
+"""The values two binary trees have in common."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from quinnstruct import BinaryTree, HashTable, Node, TraverseMethod
 
 
-def tree_intersection(tree1, tree2: BinaryTree) -> list:
-    # return an array with all the values in both tree1 and tree2
-    # BigO Time==O(2n)  Space==0(1.3n) 30% for hashtable
-    # assumption: No Duplicates within Trees
+def tree_intersection(tree1: BinaryTree[Any], tree2: BinaryTree[Any]) -> list[Any]:
+    """Return the values found in both trees, in ``tree2``'s in-order order.
 
-    # return early
+    Each common value is listed once. Values must be hashable. O(n + m)
+    time on average, O(n) space for the hash table of ``tree1``'s values.
+    """
     if not isinstance(tree1, BinaryTree) or not isinstance(tree2, BinaryTree):
-        raise ValueError('Must pass BinaryTree for parameters.')
-    if not tree1.root or not tree2.root:
-        return []
+        raise ValueError("Must pass BinaryTree for parameters.")
 
-    # init local vars
-    ht = HashTable()
-    retArray = []
+    # Key on the value itself, so values match by ==: 1 and "1" do not.
+    in_tree1: HashTable[bool] = HashTable()
+    reported: HashTable[bool] = HashTable()
+    result: list[Any] = []
 
-    # callbacks for traversal of binary tree
-    def _add(node):
-        # used for the 1st tree to define a list of values
-        ht.add(str(node.value), 1)
+    def remember(node: Node[Any]) -> None:
+        in_tree1[node.value] = True
 
-    def _add_isdup(node):
-        # used for the 2nd tree, if its already there, then
-        # its a candidate for return
-        try:
-            ht.add(str(node.value), 1)
-        except ValueError:
-            retArray.append(node.value)
+    def check(node: Node[Any]) -> None:
+        key = node.value
+        if key in in_tree1 and key not in reported:
+            reported.add(key, True)
+            result.append(node.value)
 
-    # Traverse through both trees, different callback func
-    tree1.traverse(TraverseMethod.IN_ORDER, _add)
-    tree2.traverse(TraverseMethod.IN_ORDER, _add_isdup)
-
-    return retArray
+    tree1.traverse(TraverseMethod.IN_ORDER, remember)
+    tree2.traverse(TraverseMethod.IN_ORDER, check)
+    return result

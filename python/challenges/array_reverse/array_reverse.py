@@ -1,17 +1,24 @@
-def reverse_array(orig):
-   """
-      Returns a list in reversed order
-      Mutable?
-   """
-   new = []
-   while len(orig) > 1:
-      new.insert(0, orig[0])
-      orig.pop(0)
-   return new
+"""Reverse a list, two ways."""
 
-def reverse_array2(orig):
-   return orig[::-1]
+from __future__ import annotations
 
-arrOrig = [1,2,3,4,5]
-arrNew = reverse_array2(arrOrig)
-print(arrNew)
+from collections.abc import Sequence
+from typing import TypeVar
+
+T = TypeVar("T")
+
+
+def reverse_array(orig: Sequence[T]) -> list[T]:
+    """Return a new list with ``orig`` in reverse order, built with a loop.
+
+    ``orig`` is not changed.
+    """
+    new: list[T] = []
+    for value in orig:
+        new.insert(0, value)
+    return new
+
+
+def reverse_array2(orig: Sequence[T]) -> list[T]:
+    """Return a new list with ``orig`` in reverse order, with a -1 slice."""
+    return list(orig[::-1])

@@ -1,307 +1,245 @@
-// LinkNode this is the internal object for individual link-nodes
-class LinkNode {
+/**
+ * @typedef {{ retBool: boolean, retVal: any }} RetObj
+ * The result object the 2019 API returns: `retBool` says whether a value
+ * was found, `retVal` holds it (or `null`).
+ */
 
-	constructor(value) {
-		this.value = value;
-		this.next = null;
-		this.prev = null;
-	 }
-
+/** A single node in a singly linked list. */
+export class LinkNode {
+  /** @param {any} [value] */
+  constructor(value) {
+    /** @type {any} */
+    this.value = value;
+    /** @type {LinkNode | null} */
+    this.next = null;
+    /** @type {LinkNode | null} */
+    this.prev = null;
+  }
 }
 
-// LinkList is the internal data-structure
-class LinkList {
+/** A singly linked list. */
+export class LinkList {
+  constructor() {
+    /** @type {LinkNode | null} */
+    this.head = null;
+    /**
+     * Optional equality function used by includes() and remove().
+     * When null, loose equality (==) is used, as in 2019.
+     * @type {((a: any, b: any) => boolean) | null}
+     */
+    this.comparison_func = null;
+  }
 
-	constructor() {
-		this.head = null;
-      this.comparison_func = null;
-	}
+  /**
+   * @param {any} a
+   * @param {any} b
+   * @returns {boolean}
+   */
+  #matches(a, b) {
+    return this.comparison_func != null ? Boolean(this.comparison_func(a, b)) : a == b;
+  }
 
-   // toStr dump list tos string
-   // @retval string
-   toStr() {
-      // # c,cnt are limiters to make sure we don't go run away
-      // # yes, we need cnt=self.count() and not -1, as we walk off list
-      let c = 0
-      let cnt = this.count()
-      let buf = ""
-      let ptr = this.head
+  /**
+   * Comma-separated dump of the values, head first.
+   * Throws if the list contains a cycle.
+   * @returns {string}
+   */
+  toStr() {
+    this.count(); // throws on a cycle before the loop below could run forever
+    const parts = [];
+    for (let ptr = this.head; ptr != null; ptr = ptr.next) {
+      parts.push(String(ptr.value));
+    }
+    return parts.join(',');
+  }
 
-      while (ptr != null) {
-         let s = ptr.value  // @TODO type conversion?
-
-         buf = buf + s + ","
-         ptr = ptr.next
-         c++
-         if (c > cnt) {
-            console.log("WAIT!!! Forever Loop!\nRecursive LinkList/Node\nbuf:[{buf}]")
-            process.exit(1)
-         }
+  /**
+   * Number of nodes. Throws if the list contains a cycle.
+   * @returns {number}
+   */
+  count() {
+    // Floyd's tortoise and hare: a cyclic list would otherwise loop forever.
+    let c = 0;
+    let slow = this.head;
+    let fast = this.head;
+    while (fast != null) {
+      c++;
+      fast = fast.next;
+      if (fast == null) break;
+      c++;
+      fast = fast.next;
+      slow = /** @type {LinkNode} */ (slow).next;
+      if (fast === slow) {
+        throw new Error('LinkList contains a cycle');
       }
+    }
+    return c;
+  }
 
-      if (buf.endsWith(',')) {
-         buf = buf.substring(0,buf.length-1)
+  /**
+   * Value at the front of the list, without removing it.
+   * @returns {RetObj}
+   */
+  peek() {
+    if (this.head == null) return { retBool: false, retVal: null };
+    return { retBool: true, retVal: this.head.value };
+  }
+
+  /**
+   * Add a value at the end of the list.
+   * @param {any} value
+   * @returns {boolean}
+   */
+  append(value) {
+    const node = new LinkNode(value);
+    if (this.head == null) {
+      this.head = node;
+      return true;
+    }
+    let cur = this.head;
+    while (cur.next != null) cur = cur.next;
+    cur.next = node;
+    return true;
+  }
+
+  /**
+   * Add a value at the front of the list.
+   * @param {any} value
+   * @returns {boolean}
+   */
+  insert(value) {
+    const node = new LinkNode(value);
+    node.next = this.head;
+    this.head = node;
+    return true;
+  }
+
+  /**
+   * Whether a value is in the list (see comparison_func).
+   * @param {any} value
+   * @returns {boolean}
+   */
+  includes(value) {
+    for (let cur = this.head; cur != null; cur = cur.next) {
+      if (this.#matches(cur.value, value)) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Remove the first node holding the value.
+   * @param {any} value
+   * @returns {boolean} true if a node was removed
+   */
+  remove(value) {
+    let prev = null;
+    for (let cur = this.head; cur != null; prev = cur, cur = cur.next) {
+      if (this.#matches(cur.value, value)) {
+        if (prev == null) {
+          this.head = cur.next;
+        } else {
+          prev.next = cur.next;
+        }
+        return true;
       }
+    }
+    return false;
+  }
 
-      return buf
-   }
+  /**
+   * Insert newVal immediately before (or, with afterInstead, after) the
+   * first node whose value == targetVal.
+   * @param {any} targetVal
+   * @param {any} newVal
+   * @param {boolean} [afterInstead=false]
+   * @returns {boolean} true if targetVal was found
+   */
+  insertBefore(targetVal, newVal, afterInstead = false) {
+    let prev = null;
+    let cur = this.head;
+    while (cur != null && cur.value != targetVal) {
+      prev = cur;
+      cur = cur.next;
+    }
+    if (cur == null) return false;
 
-   // Count the number of items
-   // @retval int
-   count() {
-   	let cur = this.head
-
-   	let c = 0
-   	while (cur != null) {
-		   c++
-		   cur = cur.next
-	   }
-
-	   return c
-   }
-
-   // Peek a value from the front of the list
-   // @retval obj{retBool:false, retVal:null}
-   peek() {
-      let retObj = {
-         retBool: false,
-         retVal : null
-      }
-      if (this.head != null) {
-         retObj.retBool = true
-         retObj.retVal = this.head.value
-      }
-      return retObj
-   }
-
-   // Append a value into LinkList
-   // @retval bool
-   append(value) {
-
-      // Walk to end of list
-      let prev = null;
-      let cur = this.head;
-      while (cur != null) {
-         prev = cur
-         cur = cur.next
-      }
-
-      // create the node and add it to the end
-      let node = new LinkNode(value)
-
+    const node = new LinkNode(newVal);
+    if (afterInstead) {
+      node.next = cur.next;
+      cur.next = node;
+    } else {
+      node.next = cur;
       if (prev == null) {
-         this.head = node
+        this.head = node;
       } else {
-         prev.next = node
+        prev.next = node;
       }
+    }
+    return true;
+  }
 
-      return true
-   }
+  /**
+   * Insert newVal immediately after the first node whose value == targetVal.
+   * @param {any} targetVal
+   * @param {any} newVal
+   * @returns {boolean} true if targetVal was found
+   */
+  insertAfter(targetVal, newVal) {
+    return this.insertBefore(targetVal, newVal, true);
+  }
 
-   // Insert a value into the link list
-   // @retval bool
-   insert(value) {
-      let node = new LinkNode(value)
-      node.next = this.head
-      this.head = node
-      return true
-   }
+  /**
+   * Value k places from the end: k = 0 is the last node,
+   * k = count() - 1 is the head. Anything outside that range fails.
+   * @param {number} k
+   * @returns {RetObj}
+   */
+  kthFromEnd(k) {
+    const miss = { retBool: false, retVal: null };
+    if (!Number.isInteger(k) || k < 0 || this.head == null) return miss;
 
-   // Includes tests to see if a value exists
-   // @retval bool
-   includes(value) {
-      let retVal = false
+    // Move the lead pointer k nodes ahead, then walk both to the end.
+    let lead = this.head;
+    for (let i = 0; i < k; i++) {
+      if (lead.next == null) return miss;
+      lead = lead.next;
+    }
+    let trail = this.head;
+    while (lead.next != null) {
+      lead = lead.next;
+      trail = /** @type {LinkNode} */ (trail.next);
+    }
+    return { retBool: true, retVal: trail.value };
+  }
 
-      let cur = this.head
-      while (cur != null) {
-         if (this.comparison_func != null) {
-            if (this.comparison_func(cur.value, value)) {
-               retVal = true
-               break
-            }
-         } else {
-            if (cur.value == value) {
-               retVal = true
-               break
-            }
-         }
-         cur = cur.next
-      }
-
-      return retVal
-   }
-
-   // Remove a node from a list, given a specific value
-   // @retval bool
-   remove(value) {
-      // BigO == O(n*2) ... I could eliminate self.includes(), but I think it's more readable
-      // NOTE: only the first one found will be removed
-
-      let retVal = false
-      if (this.includes(value)) {
-         let prev = null
-         let cur = this.head
-
-         while (cur != null) {
-
-            let found = false
-            if (this.comparison_func != null) {
-            	if (this.comparison_func(cur.value, value))
-            		found = True
-            } else {
-               if (cur.value == value) {
-                  found = true
-               }
-            }
-
-            if (found) {
-               if (prev == null) {
-                  this.head = cur.next
-               } else {
-                  prev.next = cur.next
-               }
-               retVal = true
-               break
-            }
-
-            prev = cur
-            cur = cur.next
-         }
-
-      }
-
-      return retVal
-   }
-
-   // InsertBefore add a new node with the given newValue immediately BEFORE the node containg targetVal
-   // @afterInsert: bool
-   // @retval: bool
-   insertBefore(targetVal, newVal, afterInstead=false)  {
-      // # note: this bevahoir can be modified by the bool afterInstead
-      // # BigO == O(n)
-
-      // walk the list to find it or the end
-      let found = false
-      let prev = null
-      let cur = this.head
-      while (cur != null) {
-         // @TODO convert to use comparison_func()
-         if (cur.value == targetVal) {
-            found = true
-            break
-         }
-         prev = cur
-         cur = cur.next
-      }
-
-      // # if found, put it in the chain, as a link right before the node containing value
-      if (found) {
-         let node = new LinkNode(newVal)
-         if (afterInstead) {
-            node.next = cur.next
-            cur.next = node
-         } else {
-            node.next = cur
-            if (prev == null) { // edge-case, if the targetVal is first node
-               this.head = node
-            } else {
-               prev.next = node
-            }
-         }
-      }
-
-      return found
-   }
-
-   // InsertAfter add a new node with the given newValue immediately AFTER the node containg targetVal
-   // @retval bool
-   insertAfter(targetVal, newVal)  {
-	   // BigO == O(n)
-	   return this.insertBefore(targetVal, newVal, true)
-   }
-
-   // KthFromEnd finds the Kth element from the end of the list and returns value for node
-   // @param k integer
-   // @retval retObj{}
-   kthFromEnd(k) {
-      // BigO == O(n)
-
-      // Only positive integers
-      if (k < 0) {
-         return {
-            retBool: false,
-            retVal: null
-         }
-      }
-
-      let ptrA = this.head
-      let ptrB = this.head
-
-      // Walk ptrA out to "K" elements
-      let tooSmall = false
-      let c = 0
-      while (c < k-1) {
-         if (ptrA.next == null) {
-            tooSmall = true
-            break
-         }
-         ptrA = ptrA.next
-         c = c + 1
-      }
-      if (tooSmall) {
-         return {
-            retBool: false,
-            retVal: null
-         }
-      }
-
-      // Walk ptrA and ptrB out to the end of the list
-      // ptrB will point to our requested node
-      // note: for short lengths where the value is found before k elements, we are going to skip walking
-      // ptrB until the difference between it and ptrA is "k"
-      while (ptrA.next != null) {
-         ptrA = ptrA.next
-         if (c >= k) {
-            ptrB = ptrB.next
-         }
-         c = c + 1
-      }
-
-      return {
-         retBool: true,
-         retVal: ptrB.value
-      }
-   }
-
-   // MergeList two lists together (zipper)
-   // @param listA: LinkList
-   // @param listB: LinkList
-   // @retval LinkList
-   mergeList(listA, listB) {
-      // BigO == O(n)
-
-      let ptrA = listA.head
-      let ptrB = listB.head
-
-      let prev = null
-      while ( (ptrA != null) || (ptrB != null) ) {
-         if (ptrA != null) {
-            prev = ptrA
-            ptrA = ptrA.next
-            prev.next = ptrB
-         }
-         if (ptrB != null) {
-            prev = ptrB
-            ptrB = ptrB.next
-            prev.next = ptrA
-         }
-      }
-
-      return listA
-   }
-
-
+  /**
+   * Zip listB into listA (a1, b1, a2, b2, ...). Leftover nodes of the
+   * longer list stay at the end. Relinks the nodes in place and returns listA.
+   * @param {LinkList} listA
+   * @param {LinkList} listB
+   * @returns {LinkList}
+   */
+  mergeList(listA, listB) {
+    if (listA.head == null) {
+      listA.head = listB.head;
+      return listA;
+    }
+    /** @type {LinkNode | null} */
+    let ptrA = listA.head;
+    /** @type {LinkNode | null} */
+    let ptrB = listB.head;
+    while (ptrA != null && ptrB != null) {
+      /** @type {LinkNode | null} */
+      const nextA = ptrA.next;
+      /** @type {LinkNode | null} */
+      const nextB = ptrB.next;
+      ptrA.next = ptrB;
+      // Keep the rest of A after this B node; if A has run out,
+      // ptrB keeps its own tail (the rest of B).
+      if (nextA != null) ptrB.next = nextA;
+      ptrA = nextA;
+      ptrB = nextB;
+    }
+    return listA;
+  }
 }
-
-module.exports.LinkNode = LinkNode
-module.exports.LinkList = LinkList
