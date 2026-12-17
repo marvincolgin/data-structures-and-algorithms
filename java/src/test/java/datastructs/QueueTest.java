@@ -1,30 +1,18 @@
 package datastructs;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.NoSuchElementException;
+import java.util.Optional;
+
 import org.junit.jupiter.api.Test;
 
-import static java.lang.System.out;
+class QueueTest {
 
-import static org.junit.jupiter.api.Assertions.*;
-
-import java.beans.Transient;
-import java.util.function.BiFunction;
-import java.util.function.Consumer;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.function.BiConsumer;
-
-import datastructs.Queue;
-
-
-public class QueueTest {
-
-   @Test
-   public void testCountEmpty() {
-      Queue q = new Queue();
-      assertTrue(q.count()==0);
-   }
-
-   public Queue helperEnqueueLots() {
-      Queue q = new Queue();
+   private static Queue<String> lotsOfSnacks() {
+      Queue<String> q = new Queue<>();
       q.enqueue("pao de queijo");
       q.enqueue("pappa sandwidh");
       q.enqueue("banana");
@@ -35,55 +23,56 @@ public class QueueTest {
    }
 
    @Test
-   public void testEnqueue() {
-      Queue q = new Queue();
+   void countEmpty() {
+      Queue<String> q = new Queue<>();
+      assertEquals(0, q.count());
+      assertTrue(q.isEmpty());
+   }
+
+   @Test
+   void enqueue() {
+      Queue<String> q = new Queue<>();
       q.enqueue("pao de queijo");
-      assertTrue(q.count()==1);
+      assertEquals(1, q.count());
    }
 
    @Test
-   public void testEnqueueLots() {
-      Queue q = helperEnqueueLots();
-      assertTrue(q.count()==6);
+   void enqueueLots() {
+      assertEquals(6, lotsOfSnacks().count());
    }
 
    @Test
-   public void testDequeueSuccess() {
-      Queue q = helperEnqueueLots();
-      assertTrue(q.dequeue("banana"));
-      assertTrue(q.count()==5);
+   void dequeueSuccess() {
+      Queue<String> q = lotsOfSnacks();
+      assertEquals("pao de queijo", q.dequeue());
+      assertEquals(5, q.count());
+      assertEquals(Optional.of("pappa sandwidh"), q.peek());
    }
 
    @Test
-   public void testDequeueError() {
-      Queue q = helperEnqueueLots();
-      assertFalse(q.dequeue("somethingyouwontfind"));
-      assertTrue(q.count()==6);
+   void dequeueEmpty() {
+      Queue<String> q = new Queue<>();
+      assertThrows(NoSuchElementException.class, q::dequeue);
+      assertEquals(0, q.count());
    }
 
    @Test
-   public void testPeek() {
-      Queue q = helperEnqueueLots();
-      LinkList.RetObj retobj = q.peek();
-      assertTrue(retobj.retBool);
-      assertTrue(retobj.retVal == "pao de queijo");
+   void peek() {
+      assertEquals(Optional.of("pao de queijo"), lotsOfSnacks().peek());
    }
 
    @Test
-   public void testPeekEmpty() {
-      Queue q = new Queue();
-      LinkList.RetObj retobj = q.peek();
-      assertFalse(retobj.retBool);
-      assertTrue(retobj.retVal == null);
+   void peekEmpty() {
+      assertEquals(Optional.empty(), new Queue<String>().peek());
    }
 
    @Test
-   public void testDequeueUntilEmpty() {
-      Queue q = helperEnqueueLots();
-      String[] arr = q.toStr().split(",");
-      for (int i=0, len=arr.length; i<len; i++) {
-         q.dequeue(arr[i]);
+   void dequeueUntilEmptyComesOutInOrder() {
+      Queue<String> q = lotsOfSnacks();
+      String[] expected = q.toString().split(",");
+      for (String value : expected) {
+         assertEquals(value, q.dequeue());
       }
-      assertTrue(q.count()==0);
+      assertEquals(0, q.count());
    }
 }

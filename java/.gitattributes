@@ -1,0 +1,4 @@
+# Keep the wrapper scripts runnable whatever core.autocrlf says.
+gradlew     text eol=lf
+*.bat       text eol=crlf
+*.jar       binary

@@ -1,320 +1,224 @@
 package datastructs;
 
-import java.util.function.BiFunction;
+import java.util.NoSuchElementException;
+import java.util.Objects;
+import java.util.Optional;
+import java.util.StringJoiner;
+import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 
-// @TODO use Vector for Node.value
-// @TODO use comparisonFunc() and make tests for Vector
+/**
+ * A singly linked list.
+ *
+ * <p>Values are compared with {@link Objects#equals} unless the list is
+ * built with its own equality test, for example a case-insensitive one.
+ * Every lookup ({@code includes}, {@code get}, {@code remove},
+ * {@code insertBefore}, {@code insertAfter}) uses that same test.
+ */
+public class LinkList<T> {
 
-public class LinkList {
+   private static final class Node<T> {
+      final T value;
+      Node<T> next;
 
-   public class RetObj {
-      public Boolean retBool;
-      public String retVal;
-
-      public RetObj(Boolean b, String v) {
-         this.retBool = b;
-         this.retVal = v;
+      Node(T value, Node<T> next) {
+         this.value = value;
+         this.next = next;
       }
    }
 
-   public Node head;
+   private final BiPredicate<? super T, ? super T> equality;
+   private Node<T> head;
 
-   private BiFunction<String, String, Boolean> comparisonFunc;
-   public void setComparisonFunc(BiFunction f) {
-      this.comparisonFunc = f;
+   public LinkList() {
+      this(Objects::equals);
    }
 
-   public LinkList(BiFunction cf) {
-      this.head = null;
-      this.comparisonFunc = cf;
+   public LinkList(BiPredicate<? super T, ? super T> equality) {
+      this.equality = Objects.requireNonNull(equality, "equality");
    }
 
-   class Node {
-      public String value;
-      public Node next;
+   /** Adds a value at the front. O(1) */
+   public void insert(T value) {
+      head = new Node<>(value, head);
+   }
 
-      public Node(String v) {
-         this.value = v;
-         this.next = null;
+   /** Adds a value at the end. O(n) */
+   public void append(T value) {
+      Node<T> node = new Node<>(value, null);
+      if (head == null) {
+         head = node;
+         return;
       }
-   }
-
-   public void insert(String value) {
-      Node node = new Node(value);
-      node.next = this.head;
-      this.head = node;
+      Node<T> cur = head;
+      while (cur.next != null) {
+         cur = cur.next;
+      }
+      cur.next = node;
    }
 
    public int count() {
-      int cnt = 0;
-      Node cur = this.head;
-      while (cur != null) {
-         cnt += 1;
-         cur = cur.next;
+      int count = 0;
+      for (Node<T> cur = head; cur != null; cur = cur.next) {
+         count++;
       }
-      return cnt;
+      return count;
    }
 
-   public Boolean includes(String value) {
-      Boolean retval = false;
-      Node cur = this.head;
+   public boolean isEmpty() {
+      return head == null;
+   }
 
-      while (cur != null) {
-         if (this.comparisonFunc != null) {
-            if (this.comparisonFunc.apply(cur.value, value)) {
-               retval = true;
-               break;
+   public boolean includes(T value) {
+      return find(value) != null;
+   }
+
+   /** The first value, or empty when the list is empty. */
+   public Optional<T> peek() {
+      return head == null ? Optional.empty() : Optional.ofNullable(head.value);
+   }
+
+   /** Returns the stored value that matches, which can differ from the argument under a custom equality. */
+   public T get(T value) {
+      Node<T> node = find(value);
+      if (node == null) {
+         throw new NoSuchElementException("Not found: " + value);
+      }
+      return node.value;
+   }
+
+   /** Removes the first node that matches. Returns false when nothing matched. O(n) */
+   public boolean remove(T value) {
+      Node<T> prev = null;
+      for (Node<T> cur = head; cur != null; prev = cur, cur = cur.next) {
+         if (equality.test(cur.value, value)) {
+            if (prev == null) {
+               head = cur.next;
+            } else {
+               prev.next = cur.next;
             }
+            return true;
          }
-         else {
-            if (cur.value.compareTo(value) == 0) {
-               retval = true;
-               break;
-            }
-         }
-         cur = cur.next;
       }
-
-      return retval;
+      return false;
    }
 
-   public RetObj peek() {
-      RetObj retobj = new RetObj(false, null);
-
-      if (this.head != null) {
-         retobj.retBool = true;
-         retobj.retVal = this.head.value;
+   /** Removes and returns the first value. */
+   public T removeFirst() {
+      if (head == null) {
+         throw new NoSuchElementException("List is empty");
       }
-
-      return retobj;
+      T value = head.value;
+      head = head.next;
+      return value;
    }
 
-   public String toStr() {
-      int c = 0;
-      int cnt = this.count();
-
-      String buf = new String("");
-      Node cur = this.head;
-      while (cur != null) {
-         buf = buf + cur.value + ",";
-         c += 1;
-         cur = cur.next;
-         if (c > cnt) {
-            throw new RuntimeException("c > cnt");
-         }
-      }
-
-      if (buf.endsWith(",")) {
-         buf = buf.substring(0, buf.length()-1);
-      }
-
-      return buf;
-   }
-
-   public Boolean append(String value) {
-      Node prev = null;
-      Node cur = this.head;
-
-      // walk to end of list
-      while (cur != null) {
-         prev = cur;
-         cur = cur.next;
-      }
-
-      // create the node and add it to the end
-      Node node = new Node(value);
-      if (prev == null) {
-         this.head = node;
-      } else {
-         prev.next = node;
-      }
-
-      return true;
-   }
-
-   public Boolean remove(String value) {
-      // removes a node from a list, given a specific value
-      // BigO == O(n*2) ... I could eliminate self.includes(), but I think it's more readable
-      // NOTE: only the first one found will be removed
-
-      Boolean retval = false;
-      if (this.includes(value)) {
-
-         Node prev = null;
-         Node cur = this.head;
-
-         while (cur != null) {
-
-            Boolean found = false;
-            if (this.comparisonFunc != null) {
-               if (this.comparisonFunc.apply(cur.value, value)) {
-                  found = true;
-               }
-            }
-            else
-            if (cur.value.compareTo(value)==0) {
-               found = true;
-            }
-
-            if (found) {
-               if (prev == null) {
-                  this.head = cur.next;
-               } else {
-                  prev.next = cur.next;
-               }
-               retval = true;
-               break;
-            }
-
-            prev = cur;
-            cur = cur.next;
-         }
-      }
-
-      return retval;
-   }
-
-   public String get(String value) {
-      // traverse list and determine if a value exist
-
-      Node cur = this.head;
-      while (cur != null) {
-         if (this.comparisonFunc != null) {
-            if (this.comparisonFunc.apply(cur.value, value)) {
-               return cur.value;
-            }
-         }
-         else
-         if (cur.value.compareTo(value)==0) {
-            return cur.value;
-         }
-         cur = cur.next;
-      }
-      throw new RuntimeException("Not Found, but it has to be found.");
-   }
-
-   private Boolean insertBeforeOrAfter(String targetVal, String newVal, Boolean afterInstead) {
-      // add a new node with the given newValue immediately BEFORE the node containg targetVal
-      // note: this bevahoir can be modified by the bool afterInstead
-      // BigO == O(n)
-
-      // walk the list to find it or the end
-      Boolean found = false;
-      Node prev = null;
-      Node cur = this.head;
-
-      while (cur != null) {
-         if (cur.value.compareTo(targetVal)==0) {
-            found = true;
-            break;
-         }
-         prev = cur;
-         cur = cur.next;
-      }
-
-      // if found, put it in the chain, as a link right before the node containing value
-      if (found) {
-         Node node = new Node(newVal);
-         if (afterInstead) {
-            node.next = cur.next;
-            cur.next = node;
-         } else {
-            node.next = cur;
-            if (prev == null) { // edge-case, if the targetVal is first node
-               this.head = node;
-
+   /** Adds newValue right before the first node matching target. O(n) */
+   public boolean insertBefore(T target, T newValue) {
+      Node<T> prev = null;
+      for (Node<T> cur = head; cur != null; prev = cur, cur = cur.next) {
+         if (equality.test(cur.value, target)) {
+            Node<T> node = new Node<>(newValue, cur);
+            if (prev == null) {
+               head = node;
             } else {
                prev.next = node;
             }
+            return true;
          }
       }
-
-      return found;
+      return false;
    }
 
-   public Boolean insertBefore(String targetVal, String newVal) {
-      return this.insertBeforeOrAfter(targetVal, newVal, false);
+   /** Adds newValue right after the first node matching target. O(n) */
+   public boolean insertAfter(T target, T newValue) {
+      Node<T> node = find(target);
+      if (node == null) {
+         return false;
+      }
+      node.next = new Node<>(newValue, node.next);
+      return true;
    }
 
-   public Boolean insertAfter(String targetVal, String newVal) {
-      // add a new node with the given newValue immediately AFTER the node containg targetVal
-      // BigO == O(n)
-      return this.insertBeforeOrAfter(targetVal, newVal, true);
-   }
-
-   public void traverse(Consumer actionFunc) {
-      // traverse the linklist and call the action_func with the value
-      Node cur = this.head;
-      while (cur != null) {
-         actionFunc.accept(cur.value);
-         cur = cur.next;
+   /** Calls action with each value, front to back. */
+   public void traverse(Consumer<? super T> action) {
+      for (Node<T> cur = head; cur != null; cur = cur.next) {
+         action.accept(cur.value);
       }
    }
 
-   public String kthFromEnd(int k) {
-      // finds the Kth element from the end of the list and returns value for node
-      // BigO == O(n)
-
-      // Only positive integers
+   /**
+    * The value k places from the end: k = 0 is the last value. O(n)
+    *
+    * @throws IllegalArgumentException when k is negative
+    * @throws IndexOutOfBoundsException when the list has k or fewer values
+    */
+   public T kthFromEnd(int k) {
       if (k < 0) {
-         throw new RuntimeException(String.format("WAIT!!! You must pass a positive integer, k:[%d]", k));
+         throw new IllegalArgumentException("k must be zero or more, got " + k);
       }
 
-      Node ptrA = this.head;
-      Node ptrB = this.head;
-
-      // Walk ptrA out to "K" elements
-      Boolean tooSmall = false;
-      int c = 0;
-      while (c < k-1) {
-         if (ptrA.next == null) {
-            tooSmall = true;
-            break;
-         }
-         ptrA = ptrA.next;
-         c += 1;
+      // Move lead k nodes ahead of trail, then walk both until lead is on the last node.
+      Node<T> lead = head;
+      for (int i = 0; i < k && lead != null; i++) {
+         lead = lead.next;
       }
-      if (tooSmall) {
-         throw new RuntimeException(String.format("WAIT!!! There are not enough elements in the link list for k:[%d].", k));
+      if (lead == null) {
+         throw new IndexOutOfBoundsException("Not enough values in the list for k = " + k);
       }
 
-      // Walk ptrA and ptrB out to the end of the list
-      // ptrB will point to our requested node
-      // note: for short lengths where the value is found before k elements, we are going to skip walking
-      // ptrB until the difference between it and ptrA is "k"
-      while (ptrA.next != null) {
-         ptrA = ptrA.next;
-         if (c >= k) {
-            ptrB = ptrB.next;
-         }
-         c += 1;
+      Node<T> trail = head;
+      while (lead.next != null) {
+         lead = lead.next;
+         trail = trail.next;
       }
-
-      return ptrB.value;
+      return trail.value;
    }
 
-   public LinkList mergeList(LinkList listA, LinkList listB) {
-      // Merge two lists
-      // BigO == O(n)
-
-      Node prev = null;
-      Node ptrA = listA.head;
-      Node ptrB = listB.head;
-
-      while ( (ptrA != null) || (ptrB != null) ) {
-         if (ptrA != null) {
-            prev = ptrA;
-            ptrA = ptrA.next;
-            prev.next = ptrB;
-         }
-         if (ptrB != null) {
-            prev = ptrB;
-            ptrB = ptrB.next;
-            prev.next = ptrA;
+   /**
+    * Zips other into this list: this[0], other[0], this[1], other[1], ...
+    * When one list is longer, its remaining values follow at the end.
+    * The nodes of other move into this list, so other is left empty. O(n)
+    */
+   public LinkList<T> merge(LinkList<T> other) {
+      if (other == this) {
+         throw new IllegalArgumentException("Cannot merge a list into itself");
+      }
+      if (head == null) {
+         head = other.head;
+      } else {
+         Node<T> a = head;
+         Node<T> b = other.head;
+         while (a != null && b != null) {
+            Node<T> aNext = a.next;
+            Node<T> bNext = b.next;
+            a.next = b;
+            if (aNext == null) {
+               break; // the rest of other is still linked after b
+            }
+            b.next = aNext;
+            a = aNext;
+            b = bNext;
          }
       }
+      other.head = null;
+      return this;
+   }
 
-      return listA;
+   /** Values joined with commas, front to back, for example "1,3,2". */
+   @Override
+   public String toString() {
+      StringJoiner joiner = new StringJoiner(",");
+      traverse(value -> joiner.add(String.valueOf(value)));
+      return joiner.toString();
+   }
+
+   private Node<T> find(T value) {
+      for (Node<T> cur = head; cur != null; cur = cur.next) {
+         if (equality.test(cur.value, value)) {
+            return cur;
+         }
+      }
+      return null;
    }
 }
