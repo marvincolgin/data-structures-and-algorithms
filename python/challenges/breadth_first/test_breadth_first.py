@@ -1,49 +1,28 @@
-import os,sys,inspect
-cwd = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, cwd)
-sys.path.insert(0, cwd+'/../../data-structures/tree')
+from quinnstruct import BinaryTree, Node
 
-from tree import Node, BinaryTree, TraverseMethod
-from breadth_first import breadth_first
-import pytest
+from challenges.breadth_first.breadth_first import breadth_first
 
 
-# global variable to hold the 'output' of the function
-# for comparison in test
-pytest.retval = ''
+def build_tree() -> BinaryTree[int]:
+    tree: BinaryTree[int] = BinaryTree()
+    tree.root = Node(50)
+    tree.root.left = Node(25)
+    tree.root.right = Node(60)
+    tree.root.left.right = Node(30)
+    return tree
 
 
-def test_func_exists():
-    breadth_first(None, None)
+def test_func_exists() -> None:
+    breadth_first(None, print)
 
 
-def action_func(val):
-    pytest.retval = pytest.retval + str(val) + ', '
+def test_breadth_first() -> None:
+    seen: list[int] = []
+    breadth_first(build_tree(), seen.append)
+    assert ", ".join(map(str, seen)) == "50, 25, 60, 30"
 
 
-def test_breadth_first():
-    tree = BinaryTree()
-    node = Node(50)
-    tree.root = node
-
-    node = Node(25)
-    tree.root.left = node
-
-    node = Node(60)
-    tree.root.right = node
-
-    node = Node(30)
-    tree.root.left.right = node
-
-    breadth_first(tree, action_func)
-
-
-    # slice off the ', ' at the end
-    actual = pytest.retval[:-2]
-
-    expected = '50, 25, 60, 30'
-
-    assert actual == expected
-
-def test_breadth_empty():
-    breadth_first(BinaryTree(), action_func)
+def test_breadth_empty() -> None:
+    seen: list[int] = []
+    breadth_first(BinaryTree(), seen.append)
+    assert seen == []

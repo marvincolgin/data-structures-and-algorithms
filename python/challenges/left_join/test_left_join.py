@@ -1,57 +1,48 @@
+from typing import Any
+
 import pytest
-from left_join import left_join
-from hashtable import HashTable  # noqa E402
+from quinnstruct import HashTable
+
+from challenges.left_join.left_join import left_join
 
 
-def test_func_exists():
+def table(**pairs: str) -> HashTable[str]:
+    h: HashTable[str] = HashTable()
+    for name, value in pairs.items():
+        h.add(name, value)
+    return h
+
+
+def test_func_exists() -> None:
     left_join(HashTable(), None)
 
 
-def test_func_secondhashisnone():
-    expected = []
-    actual = left_join(HashTable(), None)
-    assert expected == actual
+def test_func_secondhashisnone() -> None:
+    assert left_join(HashTable(), None) == []
 
 
-def test_func_onematch_onedoesnt():
-
-    h1 = HashTable()
-    h1.add('fond', 'enamored')
-    h1.add('wrath', 'anger')
-
-    h2 = HashTable()
-    h2.add('fond', 'averse')
-
-    expected = [
-        {'word': 'fond', 'synonym': 'enamored', 'antonym': 'averse' },  # noqa: E202
-        {'word': 'wrath', 'synonym': 'anger', 'antonym': None }         # noqa: E202
-    ]
-    actual = left_join(h1, h2)
-    assert expected == actual
+def test_first_not_a_table() -> None:
+    bad: Any = None
+    with pytest.raises(ValueError):
+        left_join(bad, HashTable())
 
 
-def test_func_fullsample():
-    h1 = HashTable()
-    h1.add('fond', 'enamored')
-    h1.add('wrath', 'anger')
-    h1.add('diligent', 'employed')
-    h1.add('outfit', 'garb')
-    h1.add('guide', 'usher')
-
-    h2 = HashTable()
-    h2.add('fond', 'averse')
-    h2.add('wrath', 'delight')
-    h2.add('diligent', 'idle')
-    h2.add('guide', 'follow')
-    h2.add('flow', 'jam')
-
-    expected = [
-        {'word': 'diligent', 'synonym': 'employed', 'antonym': 'idle',    },  # noqa E202
-        {'word': 'outfit',   'synonym': 'garb',     'antonym': None,      },  # noqa E202
-        {'word': 'fond',     'synonym': 'enamored', 'antonym': 'averse',  },  # noqa E202
-        {'word': 'guide',    'synonym': 'usher',    'antonym': 'follow',  },  # noqa E202
-        {'word': 'wrath',    'synonym': 'anger',    'antonym': 'delight', }   # noqa E202
+def test_func_onematch_onedoesnt() -> None:
+    h1 = table(fond="enamored", wrath="anger")
+    h2 = table(fond="averse")
+    assert left_join(h1, h2) == [
+        {"word": "fond", "synonym": "enamored", "antonym": "averse"},
+        {"word": "wrath", "synonym": "anger", "antonym": None},
     ]
 
-    actual = left_join(h1, h2)
-    assert expected == actual
+
+def test_func_fullsample() -> None:
+    h1 = table(fond="enamored", wrath="anger", diligent="employed", outfit="garb", guide="usher")
+    h2 = table(fond="averse", wrath="delight", diligent="idle", guide="follow", flow="jam")
+    assert left_join(h1, h2) == [
+        {"word": "diligent", "synonym": "employed", "antonym": "idle"},
+        {"word": "outfit", "synonym": "garb", "antonym": None},
+        {"word": "fond", "synonym": "enamored", "antonym": "averse"},
+        {"word": "guide", "synonym": "usher", "antonym": "follow"},
+        {"word": "wrath", "synonym": "anger", "antonym": "delight"},
+    ]

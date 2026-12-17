@@ -1,30 +1,25 @@
-import sys
-sys.path.insert(0, '../../data-structures/hashtable')
-sys.path.insert(0, '../../data-structures/linked_list')
-from hashtable import HashTable  # noqa E402
-import json  # noqa E402
+"""Find the first word that appears twice in a string."""
+
+from __future__ import annotations
+
+import re
+
+from quinnstruct import HashTable
+
+# A word is letters, optionally joined by an apostrophe (' or U+2019): "didn't".
+WORD = re.compile(r"[^\W\d_]+(?:['\N{RIGHT SINGLE QUOTATION MARK}][^\W\d_]+)*")
 
 
-def repeated_word(longstr: str) -> str:
-    # search the longstr for complete words
-    # return the first word that has more than
-    # one occurrence
-    # BigO Time==O(n) Space==O(n*1.3)
+def repeated_word(longstr: str) -> str | None:
+    """Return the first word, lower-cased, that occurs a second time.
 
-    # init our hash table
-    ht = HashTable()
-
-    # Convert string to lower-case for grouping same words
-    longstr = longstr.lower()
-
-    # Sanitize input and replace punctuation
-    words = "".join((char if char.isalpha() else " ") for char in longstr).split()
-
-    # iterate through all words
+    Case and punctuation are ignored. Returns None if no word repeats.
+    O(n) time and space.
+    """
+    seen: HashTable[bool] = HashTable()
+    words: list[str] = WORD.findall(longstr.lower())
     for word in words:
-        try:
-            ht.add(word, 1)
-        except ValueError:
-            # first duplicate, this what we return
+        if word in seen:
             return word
-
+        seen.add(word, True)
+    return None

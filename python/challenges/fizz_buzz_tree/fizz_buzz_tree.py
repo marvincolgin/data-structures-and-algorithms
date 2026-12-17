@@ -1,34 +1,27 @@
-import os,sys,inspect
-cwd = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, cwd)
-sys.path.insert(0, cwd+'/../../data-structures/tree')
+"""Replace the values of a tree of integers with Fizz, Buzz or FizzBuzz."""
 
-from tree import BinaryTree, TraverseMethod
+from __future__ import annotations
+
+from typing import Any
+
+from quinnstruct import BinaryTree, Node, TraverseMethod
 
 
-def fizz_buzz_valueswitch(node):
-    # action_func() which was fed to BinaryTree.travere()
-
+def fizz_buzz_valueswitch(node: Node[Any] | None) -> None:
+    """Set the node's value to Fizz (divisible by 3), Buzz (5) or FizzBuzz (both)."""
     if node is None:
         return
-
-    if node.value % 5 == 0 and node.value % 3 == 0:
-        node.value = 'FizzBuzz'
+    if node.value % 15 == 0:
+        node.value = "FizzBuzz"
     elif node.value % 5 == 0:
-        node.value = 'Buzz'
+        node.value = "Buzz"
     elif node.value % 3 == 0:
-        node.value = 'Fizz'
+        node.value = "Fizz"
 
 
-def fizz_buzz_tree(tree : BinaryTree) -> BinaryTree:
-    # traverse tree, value = value%3==0 ? 'Fizz, value = value%5==0 ? 'Buzz' (set value to 'FizzBuzz' if both conditions met)
-
-    # Base Case
+def fizz_buzz_tree(tree: BinaryTree[Any] | None) -> BinaryTree[Any] | None:
+    """Apply FizzBuzz to every value of ``tree``, in place, and return it."""
     if tree is None or tree.root is None:
         return tree
-
-    # Great Helper func, that I built into the class to traverse and do something on each node
     tree.traverse(TraverseMethod.IN_ORDER, fizz_buzz_valueswitch)
-
     return tree
-

@@ -1,80 +1,42 @@
+"""Merge sort: O(n log n) time, O(n) extra space, stable."""
 
-def merge_array(arr, left, right: list) -> list:
-    # combine left and right sides
+from __future__ import annotations
 
-    # counters for tracking the left and right side
-    # and total data written
-    leftCnt = rightCnt = totalCnt = 0
+from algorithms._types import T, require_items
 
-    # Loop thru data in left and right
-    # since one side can have one more element
-    # we are using two counters
-    while leftCnt < len(left) and rightCnt < len(right):
 
-        if left[leftCnt] < right[rightCnt]:
+def merge_array(arr: list[T], left: list[T], right: list[T]) -> list[T]:
+    """Merge the sorted ``left`` and ``right`` into ``arr`` and return it.
 
-            arr[totalCnt] = left[leftCnt]
-            leftCnt += 1
-
+    On a tie the value from ``left`` goes first, which keeps the sort stable.
+    """
+    i = j = k = 0
+    while i < len(left) and j < len(right):
+        if right[j] < left[i]:
+            arr[k] = right[j]
+            j += 1
         else:
-
-            arr[totalCnt] = right[rightCnt]
-            rightCnt += 1
-
-        totalCnt += 1
-
-    # empty any remain from left and right
-    while leftCnt < len(left):
-        arr[totalCnt] = left[leftCnt]
-        leftCnt += 1
-        totalCnt += 1
-
-    while rightCnt < len(right):
-        arr[totalCnt] = right[rightCnt]
-        rightCnt += 1
-        totalCnt += 1
-
+            arr[k] = left[i]
+            i += 1
+        k += 1
+    for rest, start in ((left, i), (right, j)):
+        for val in rest[start:]:
+            arr[k] = val
+            k += 1
     return arr
 
 
-def merge_split(arr: list) -> list:
-    # actual merge_sort function, without error handling
-    # :: recursivily called
-
-    # base case to return
+def merge_split(arr: list[T]) -> list[T]:
+    """Sort ``arr`` in place by splitting, sorting each half and merging."""
     if len(arr) > 1:
-
-        # get middle point
         mid = len(arr) // 2
-
-        # store a left/right side
-        left = arr[:mid]
-        right = arr[mid:]
-
-        # recusively call ourselves
-        merge_sort(left)
-        merge_sort(right)
-
-        # meat, this is actually performs the sort
-        arr = merge_array(arr, left, right)
-
+        left = merge_split(arr[:mid])
+        right = merge_split(arr[mid:])
+        merge_array(arr, left, right)
     return arr
 
 
-def merge_sort(arr: list) -> list:
-    # BigO (n log n)
-    # :: log n, as this is a divide algo
-    # :: n, as we need to merge the halfs back
-
-    # 0 Elements: Exception
-    if len(arr) == 0:
-        raise Exception('No Elements')
-
-    # 1 Element: Early Return
-    if len(arr) == 1:
-        return arr
-
-    # call the actual merge_sort
-    arr = merge_split(arr)
-
-    return arr
+def merge_sort(arr: list[T]) -> list[T]:
+    """Sort ``arr`` in place and return it. ValueError if it is empty."""
+    require_items(arr)
+    return merge_split(arr)

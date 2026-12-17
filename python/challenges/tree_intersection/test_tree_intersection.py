@@ -1,97 +1,60 @@
+from typing import Any
+
 import pytest
-import sys
-sys.path.insert(0, '../../data-structures/tree')
-from tree import BinaryTree, Node  # noqa: 402
-from tree_intersection import tree_intersection  # noqa: 402
+from quinnstruct import BinaryTree, Node
+
+from challenges.tree_intersection.tree_intersection import tree_intersection
+
+
+def build(values_missing: tuple[int, ...] = ()) -> BinaryTree[int]:
+    nodes = {n: Node(n) for n in range(1, 10)}
+    links = [(1, "left", 2), (1, "right", 3), (3, "left", 4), (3, "right", 5)]
+    links += [(2, "left", 6), (6, "right", 7), (7, "left", 8), (7, "right", 9)]
+    for parent, side, child in links:
+        if child not in values_missing:
+            setattr(nodes[parent], side, nodes[child])
+    tree: BinaryTree[int] = BinaryTree()
+    tree.root = nodes[1]
+    return tree
 
 
 @pytest.fixture()
-def tree():
-
-    one = Node(1)
-    two = Node(2)
-    three = Node(3)
-    four = Node(4)
-    five = Node(5)
-    six = Node(6)
-    seven = Node(7)
-    eight = Node(8)
-    nine = Node(9)
-
-    one.left = two
-    one.right = three
-    three.left = four
-    three.right = five
-    two.left = six
-    six.right = seven
-    seven.left = eight
-    seven.right = nine
-
-    arbol = BinaryTree()
-    arbol.root = one
-
-    return arbol
+def tree() -> BinaryTree[int]:
+    return build()
 
 
-def test_fixture(tree):
-    assert tree
+def test_fixture(tree: BinaryTree[int]) -> None:
+    assert tree.root is not None
 
 
-def test_func_emptytree():
-    tree1 = BinaryTree()
-    tree2 = BinaryTree()
-
-    expected = []
-    actual = tree_intersection(tree1, tree2)
+def test_func_emptytree() -> None:
+    # In 2019 this test computed the result but never asserted it.
+    assert tree_intersection(BinaryTree(), BinaryTree()) == []
 
 
-def test_func_invalidparams():
+def test_func_invalidparams() -> None:
+    bad: Any = None
     with pytest.raises(ValueError):
-        tree_intersection(None, None)
+        tree_intersection(bad, bad)
 
 
-def test_func_matches_allofit(tree):
-
-    tree1 = tree
-    tree2 = tree1
-
-    expected = [6, 8, 7, 9, 2, 1, 4, 3, 5]
-    actual = tree_intersection(tree1, tree2)
-    assert expected == actual
+def test_func_matches_allofit(tree: BinaryTree[int]) -> None:
+    assert tree_intersection(tree, tree) == [6, 8, 7, 9, 2, 1, 4, 3, 5]
 
 
-def test_func_match_none(tree):
-
-    tree1 = tree
-    tree2 = BinaryTree()
-
-    expected = []
-    actual = tree_intersection(tree1, tree2)
-    assert expected == actual
+def test_func_match_none(tree: BinaryTree[int]) -> None:
+    assert tree_intersection(tree, BinaryTree()) == []
 
 
-def test_func_match_some(tree):
+def test_func_match_some(tree: BinaryTree[int]) -> None:
+    assert tree_intersection(tree, build(values_missing=(5, 9))) == [6, 8, 7, 2, 1, 4, 3]
 
-    tree1 = tree
-    tree2 = BinaryTree()
-    one = Node(1)
-    two = Node(2)
-    three = Node(3)
-    four = Node(4)
-    five = Node(5)
-    six = Node(6)
-    seven = Node(7)
-    eight = Node(8)
-    nine = Node(9)
 
-    one.left = two
-    one.right = three
-    three.left = four
-    two.left = six
-    six.right = seven
-    seven.left = eight
-    tree2.root = one
-
-    expected = [6, 8, 7, 2, 1, 4, 3]
-    actual = tree_intersection(tree1, tree2)
-    assert expected == actual
+def test_duplicates_listed_once() -> None:
+    a: BinaryTree[int] = BinaryTree()
+    a.root = Node(1)
+    a.root.left = Node(1)
+    b: BinaryTree[int] = BinaryTree()
+    b.root = Node(1)
+    b.root.right = Node(1)
+    assert tree_intersection(a, b) == [1]

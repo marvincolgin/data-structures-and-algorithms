@@ -1,38 +1,34 @@
-import pytest
 import random
-from insertion_sort import insertion_sort
+
+import pytest
+
+from algorithms.insertion_sort.insertion_sort import insertion_sort
 
 
-def test_func_exists():
-    insertion_sort([1])
+def test_func_exists() -> None:
+    assert insertion_sort([1]) == [1]
 
 
-def test_sort():
-    input = [1,5,3,2,4]
-    actual = insertion_sort(input)
-    expected = [1,2,3,4,5]
-    assert actual == expected
+def test_sort() -> None:
+    assert insertion_sort([1, 5, 3, 2, 4]) == [1, 2, 3, 4, 5]
 
 
-def test_all_same():
-    input = [3,3,3,3,3,3,3]
-    actual = insertion_sort(input)
-    expected = [3,3,3,3,3,3,3]
-    assert actual == expected
+def test_all_same() -> None:
+    assert insertion_sort([3, 3, 3, 3, 3, 3, 3]) == [3, 3, 3, 3, 3, 3, 3]
 
 
-def test_sort_zero():
-    with pytest.raises(Exception):
+def test_sort_zero() -> None:
+    with pytest.raises(ValueError):
         insertion_sort([])
 
 
-def test_sort_lots():
-    input = []
-    for x in range(1000):
-        input.append(random.randint(1,1000))
+def test_sort_lots() -> None:
+    values = [random.randint(1, 1000) for _ in range(1000)]
+    expected = sorted(values)
+    assert insertion_sort(values) == expected
 
-    actual = insertion_sort(input)
-    expected = input
-    expected.sort()
 
-    assert actual == expected
+def test_sorts_in_place() -> None:
+    values = [3, 1, 2]
+    assert insertion_sort(values) is values
+    assert values == [1, 2, 3]

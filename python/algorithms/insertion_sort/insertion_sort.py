@@ -1,31 +1,21 @@
+"""Insertion sort: O(n^2) time, O(1) extra space; fast on nearly sorted input."""
 
-def insertion_sort(arr):
-    # BigO = O(2n)
+from __future__ import annotations
 
-    # 0 Elements: Exception
-    if len(arr) == 0:
-        raise Exception('No Elements')
-
-    # 1 Element: Early Return
-    if len(arr) == 1:
-        return arr
+from algorithms._types import T, require_items
 
 
-    for i in range(len(arr)):
+def insertion_sort(arr: list[T]) -> list[T]:
+    """Sort ``arr`` in place and return it. ValueError if it is empty.
 
-        # the value to be insertion-sorted
+    Each value is shifted left past every larger value before it.
+    """
+    require_items(arr)
+    for i in range(1, len(arr)):
         val = arr[i]
-
-
-        # Loop backwards, shuffling the values forward through the
-        # array, starting at the current 'val' location -1
-        j = i-1
-        while j >= 0 and arr[j] > val:
-            arr[j+1] = arr[j]
+        j = i - 1
+        while j >= 0 and val < arr[j]:
+            arr[j + 1] = arr[j]
             j -= 1
-
-        # insert the value into the sorted location
-        arr[j+1] = val
-
-
+        arr[j + 1] = val
     return arr

@@ -1,34 +1,27 @@
-import os,sys,inspect
-cwd = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
-sys.path.insert(0, cwd)
-sys.path.insert(0, cwd+'/../../data-structures/tree')
-sys.path.insert(0, cwd+'/../../data-structures/stacks_and_queues')
-sys.path.insert(0, cwd+'/../../data-structures/linked_list')
+"""Breadth-first (level-order) traversal of a binary tree."""
 
-from stacks_and_queues import Queue
-from tree import Node, BinaryTree, TraverseMethod
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import TypeVar
+
+from quinnstruct import BinaryTree, Node, Queue
+
+T = TypeVar("T")
 
 
-def breadth_first(tree, action_func):
+def breadth_first(tree: BinaryTree[T] | None, action_func: Callable[[T], object]) -> None:
+    """Call ``action_func`` with each value, level by level, left to right.
 
-    # early return if empty tree
+    Does nothing for ``None`` or an empty tree.
+    """
     if tree is None or tree.root is None:
         return
-
-    q = Queue()
-    q.enqueue(tree.root)
-
-    while True:
-        b, node = q.peek()
-        if b == False:
-            break
-
-        q.dequeue(node)
-
-        if node.left:
-            q.enqueue(node.left)
-
-        if node.right:
-            q.enqueue(node.right)
-
+    pending: Queue[Node[T]] = Queue([tree.root])
+    while pending:
+        node = pending.dequeue()
+        if node.left is not None:
+            pending.enqueue(node.left)
+        if node.right is not None:
+            pending.enqueue(node.right)
         action_func(node.value)
