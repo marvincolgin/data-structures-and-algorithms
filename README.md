@@ -2,11 +2,22 @@
 
 *Written in Python, Golang, Node and Java*
 
-Vin Colgin (Summer/Fall 2019)
+Vin Colgin (Summer/Fall 2019, brought up to date in 2026)
 
 https://github.com/marvincolgin
 
 https://linkedin.com/in/mcolgin
+
+**2026 update.** Each language now builds and tests on current tools:
+Python 3.11 to 3.15 with uv, Go 1.26 and 1.27 as a module, Node 22 and 24
+with the built-in test runner, and Java 21 with Gradle 9. CI moved from
+CircleCI to GitHub Actions. The Python data structures now come from
+[QuinnStruct](https://github.com/marvincolgin/quinnstruct) 1.0 on PyPI.
+Every 2019 bug found along the way is fixed, and each fix has a regression
+test that fails on the 2019 code. See each language's `CHANGES.md`
+([Python](python/CHANGES.md), [Go](golang/CHANGES.md),
+[Node](node/CHANGES.md), [Java](java/CHANGES.md)). The code snippets
+below are the 2019 versions, kept as written for the course.
 
 
 
@@ -46,9 +57,9 @@ https://linkedin.com/in/mcolgin
 
 # CI/CD
 
-CircleCi for Tests:
+GitHub Actions runs every language's lint and tests on each push and pull request:
 
-[![CircleCI](https://circleci.com/gh/marvincolgin/data-structures-and-algorithms.svg?style=svg)](https://circleci.com/gh/marvincolgin/data-structures-and-algorithms)
+[![CI](https://github.com/marvincolgin/data-structures-and-algorithms/actions/workflows/ci.yml/badge.svg)](https://github.com/marvincolgin/data-structures-and-algorithms/actions/workflows/ci.yml)
 
 
 # Algorithms
@@ -139,7 +150,7 @@ Create a function, which reverses an array/linked-list, as passed via a paramete
 My initial approach was to utilize the `list.insert()` and `list.pop()` to rebuild the list in reverse order. However, my white boarding partner showed me a more pythonic method utilizing slices with a -1 stride.
 
 *Solution*
-Two solutions were used, one that utilizes a while() loop and is destructive on the inbound array. The second is "pythonic" and utilizes an index slice and a -1 stride.
+Two solutions were used, one that utilizes a while() loop (in 2019 it was destructive on the inbound array and dropped the last element; both are fixed). The second is "pythonic" and utilizes an index slice and a -1 stride.
 
 <details><summary>Whiteboard</summary>
 
@@ -231,7 +242,7 @@ _*MergeList()*_
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/linked_list)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/linklist.py)
 
 ```python
 class LinkList()
@@ -272,7 +283,7 @@ class ListNode()
 
 <details><summary>Golang</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/src/linklist)
+Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/linklist)
 
 ```golang
 type LinkNode struct {
@@ -378,7 +389,7 @@ public class LinkList {
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/stacks_and_queues)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/stack.py)
 ```python
 class Stack():
     def push(val) -> bool:
@@ -389,7 +400,7 @@ class Stack():
 
 <details><summary>Golang</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/src/linklist)
+Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/linklist)
 ```golang
 type Stack struct {
 	_data linklist.LinkList
@@ -467,7 +478,7 @@ def multi_bracket_validation(input : str) -> boolean:
 
 <details><summary>Python (queue)</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/stacks_and_queues)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/queue.py)
 ```python
 class Queue():
 
@@ -484,7 +495,7 @@ class Queue():
 
 <details><summary>Python (stack)</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/stacks_and_queues)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/queue.py)
 ```python
 class PseudoQueue(object):
 
@@ -524,7 +535,7 @@ class Queue {
 
 <details><summary>Golang</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/src/queue)
+Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/golang/queue)
 ```golang
 // Queue implementation of LIFO
 type Queue struct {
@@ -625,7 +636,7 @@ class AnimalShelter():
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/tree)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/tree.py)
 ```python
 class TraverseMethod(IntEnum):
     # enum class for traversal and processing order
@@ -709,7 +720,7 @@ Breadth first traversal method which takes a Binary Tree as its unique input.
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/tree)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/tree.py)
 ```python
 def breadth_first(tree, action_func):
 ```
@@ -792,7 +803,7 @@ def tree_intersection(tree1, tree2: BinaryTree) -> list:
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/tree)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/tree.py)
 ```python
 class BinarySearchTree(BinaryTree):
     # class for binary-search-tree
@@ -819,7 +830,7 @@ class BinarySearchTree(BinaryTree):
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/hashtable)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/hashtable.py)
 ```python
 class HashTable():
 
@@ -916,7 +927,7 @@ def left_join(h1, h2: HashTable) -> list:
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/tree/master/python/datastructs/graph)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/graph.py)
 ```python
 class Vertex:
     def __init__(self, value: Any):
@@ -976,7 +987,7 @@ def get_edges(graph: Graph, path_ro: List) -> Tuple[bool, float]:
 
 <details><summary>Python</summary>
 
-Source: [Github](https://github.com/marvincolgin/data-structures-and-algorithms/blob/master/python/datastructs/graph/graph.py#L93)
+Source: [Github](https://github.com/marvincolgin/quinnstruct/blob/master/src/quinnstruct/graph.py)
 ```python
 def depth_first_recursive(self, root: Vertex, action_func: Any) -> None:
 def depth_first(self, root: Vertex, action_func: Any) -> None:
